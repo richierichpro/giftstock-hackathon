@@ -71,11 +71,10 @@ README says this plainly.
 
 **Changes I recommend to the flow you proposed:**
 
-- **Prefer Solana listings.** Apple exists as AAPLX (Solana, xStocks) and AAPLC (Base, Coinbase). Funds
-  are USDC on Solana, so AAPLX is a single same-chain swap that returns `complete` right away. AAPLC
-  needs a cross-chain hop, returns `pending`, and has more ways to fail. Bitcoin has no Solana listing
-  (CBBTC is on Base, BTC on Hyperliquid), and ETH is on Base. The catalog decides; we just prefer the
-  Solana listing when one exists.
+- ~~Prefer Solana listings (AAPLX over AAPLC).~~ **Revised after live tests (section 7):** every
+  Solana stock token (xStocks) answered `503` when we tested, while the Base (Coinbase) and Robinhood
+  Chain stock tokens quoted normally. Stocks use AAPLC on Base, as in the design. Crypto on Solana
+  (SOL) stays same-chain; Base assets need a cross-chain step from our Solana USDC.
 - **Pin `venue: "defi"`.** The default `smart` routing can send AAPLC to the CeFi exchange, which keeps
   the asset off-chain (no explorer link) and has a 1.00 minimum.
 - **Save each step before running the next** (`claiming → transferred → buying → completed/failed`) with
@@ -120,8 +119,8 @@ Every request sends our own `X-Request-Id` (True Markets echoes it as `request_i
 
 1. **User limit per organization.** Every recipient and judge becomes a Gateway user; past the limit,
    create-user returns `422`. We need the number from True Markets (and maybe a raise) before judge mode.
-2. **Smallest order.** No DeFi minimum is documented (CeFi is 1.00). $1 gifts must be tested live in
-   Phase 1.
+2. **Smallest order.** No DeFi minimum is documented (CeFi is 1.00). **Resolved (section 7): the API
+   enforces a $1.00 minimum on DeFi orders too**, so gifts start at $1.
 3. **Cross-chain funding.** It's not fully clear whether Solana USDC can fund a Base buy (AAPLC, CBBTC,
    ETH) automatically. Phase 1 tests it.
 4. **Fees.** True Markets pays network (gas) fees, so "Network fees $0.00" is true. Swaps can still
@@ -134,3 +133,17 @@ Every request sends our own `X-Request-Id` (True Markets echoes it as `request_i
 7. **Serverless time limits.** Claim runs about three API calls plus on-chain confirmation. A `pending`
    cross-chain order is followed up by the client polling a status route, not by one long request.
 8. **Proof page privacy.** It shows asset, amount, time and explorer link only, no user ids or names.
+
+## 7. Findings from live tests (Phase 1, 2026-11-20, from India, no money moved)
+
+Run with `npm run first-trade` (free mode) and order previews on an empty wallet.
+
+| Finding | Evidence | What we do |
+|---|---|---|
+| Our requests resolve to **IN**, stocks allowed | `GET /assets/availability` → `country: "IN"`, `allowed_asset_classes: ["crypto","stock"]` | Run Vercel functions in `bom1` and check this on a health route |
+| **$1.00 minimum on DeFi orders** | `quote.issues`: "Trade size below minimum of $1.00" for $0.10–$0.50 of SOL and CBBTC | Gift amounts start at $1 ($1 / $5 / $10 / $25) |
+| Fee is about **0.2%** | `fee` 0.002 on a $1 buy, 0.004 on $2, for SOL, AAPLC and CBBTC | Show the real fee on the receipt; still need to see whether it's added on top of a buy |
+| **Solana stock tokens unavailable** | AAPLX, TSLAX, NVDAX, SPYX, GLDX: `POST /orders` and `POST /quotes` → `503` at 09:30 UTC (US market closed) | Use Base stocks (AAPLC etc.); recheck xStocks during US market hours |
+| Base and Robinhood Chain stocks quote normally | AAPLC, NVDAC (Base), AMD, AMZN (Robinhood Chain): quote returned, only "Insufficient balance" | These are the giftable stocks |
+| `POST /quotes` needs `TM-On-Behalf-Of` | Without it: `401`. With it: qty, price, notional, fee | Pass the user id on quotes |
+| `/quotes` doesn't report the $1 minimum | Only `POST /orders` lists it in `quote.issues` | Enforce $1 in our own code |
