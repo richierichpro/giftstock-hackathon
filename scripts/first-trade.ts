@@ -6,7 +6,7 @@
  *       the country our requests come from, creates the demo sponsor wallet, prints its address,
  *       and prints free price previews at several small amounts.
  *
- *   npm run first-trade -- --trade [--asset SOL] [--amount 1] [--yes]
+ *   npm run first-trade -- --trade [--asset AAPLC] [--amount 1] [--yes]
  *       Real money. Buys --amount USDC of --asset in the demo sponsor wallet, then sells it all back.
  *
  *   npm run first-trade -- --transfer-test [--yes]
@@ -26,7 +26,12 @@ const SPONSOR_REF = "giftstock-demo-sponsor";
 const TEST_RECIPIENT_REF = "giftstock-test-recipient";
 const SCRIPT_MAX_USD = 5; // this script never spends more than this in one order
 const PREVIEW_AMOUNTS = ["0.50", "1", "2"];
-const PREVIEW_SYMBOLS = ["SOL", "AAPLX", "AAPLC", "CBBTC"];
+const PREVIEW_SYMBOLS = ["AAPLC", "CBBTC", "ETH", "SOL"];
+
+/** The chain our USDC lives on. CoinDCX withdraws USDC on Base, so Base is the default. */
+const FUNDING_CHAIN = (process.env.FUNDING_CHAIN || "base").trim().toLowerCase();
+const FUNDING_FAMILY = FUNDING_CHAIN === "solana" ? "solana" : "evm";
+const CHAIN_LABEL = FUNDING_CHAIN === "solana" ? "Solana" : FUNDING_CHAIN[0].toUpperCase() + FUNDING_CHAIN.slice(1);
 
 const args = process.argv.slice(2);
 const flag = (name: string) => args.includes(`--${name}`);
@@ -49,8 +54,8 @@ function findAsset(assets: Asset[], symbol: string): Asset | undefined {
   const matches = assets.filter(
     (a) => a.symbol.toUpperCase() === symbol.toUpperCase() && a.venue === "defi" && a.status === "active",
   );
-  // Prefer the Solana listing: our USDC is on Solana, so it's a single same-chain swap.
-  return matches.find((a) => a.chain === "solana") ?? matches[0];
+  // Prefer the listing on the chain our USDC is on: a single same-chain swap.
+  return matches.find((a) => a.chain === FUNDING_CHAIN) ?? matches[0];
 }
 
 function ensureSignerKey(): void {
@@ -101,15 +106,15 @@ async function main() {
 
   // 3. Catalog
   const assets = await tm.listAssets();
-  const usdc = assets.find((a) => a.symbol === "USDC" && a.chain === "solana" && a.venue === "defi");
-  if (!usdc) throw new Error("USDC on Solana is missing from the catalog.");
-  ok(`catalog      ${assets.length} assets  (USDC on Solana ${usdc.id.slice(0, 8)}…)`);
+  const usdc = assets.find((a) => a.symbol === "USDC" && a.chain === FUNDING_CHAIN && a.venue === "defi");
+  if (!usdc) throw new Error(`USDC on ${CHAIN_LABEL} is missing from the catalog.`);
+  ok(`catalog      ${assets.length} assets  (USDC on ${CHAIN_LABEL} ${usdc.id.slice(0, 8)}…)`);
 
   // 4. Demo sponsor wallet
   const sponsor = await tm.createOrGetUser(SPONSOR_REF);
-  const sponsorSol = sponsor.wallets.find((w) => w.chain_family === "solana")!.address;
+  const sponsorAddress = sponsor.wallets.find((w) => w.chain_family === FUNDING_FAMILY)!.address;
   ok(`wallet       ${SPONSOR_REF}  user ${sponsor.user_id}`);
-  info(`Solana address (send USDC here, on the Solana network): ${sponsorSol}`);
+  info(`Deposit address: send USDC here on the ${CHAIN_LABEL} network only: ${sponsorAddress}`);
 
   const usdcBalance = async () => {
     const balances = await tm.getBalances(sponsor.user_id);
@@ -162,16 +167,16 @@ async function main() {
 
   if (!flag("trade") && !flag("transfer-test")) {
     heading("Done. No money moved.");
-    info("Next: send a few USDC on Solana to the address above, then run:");
-    info("  npm run first-trade -- --trade --asset SOL --amount 1");
-    info("  npm run first-trade -- --trade --asset AAPLC --amount 1   (stock on Base: cross-chain)");
+    info(`Next: send a few USDC on ${CHAIN_LABEL} to the address above, then run:`);
+    info("  npm run first-trade -- --trade --asset AAPLC --amount 1   (Apple, same chain)");
+    info("  npm run first-trade -- --trade --asset SOL --amount 1     (Solana, cross-chain)");
     info("  npm run first-trade -- --transfer-test");
     return;
   }
 
   // 6. Real trade: buy, then sell it back
   if (flag("trade")) {
-    const symbol = option("asset", "SOL");
+    const symbol = option("asset", "AAPLC");
     const amount = option("amount", "1");
     const asset = findAsset(assets, symbol);
     if (!asset) throw new Error(`${symbol} isn't in the catalog.`);
@@ -182,7 +187,7 @@ async function main() {
     heading(`Real trade: buy $${amount} of ${asset.symbol} (${asset.chain}), then sell it back`);
     let have = await usdcBalance();
     if (have < Number(amount)) {
-      warn(`Wallet has ${have} USDC. Send at least ${amount} USDC on Solana to ${sponsorSol}`);
+      warn(`Wallet has ${have} USDC. Send at least ${amount} USDC on ${CHAIN_LABEL} to ${sponsorAddress}`);
       info("Waiting for it to arrive (checks every 10s, up to 30 min, Ctrl+C to stop)…");
       const deadline = Date.now() + 30 * 60_000;
       while (have < Number(amount) && Date.now() < deadline) {
@@ -242,11 +247,11 @@ async function main() {
       return;
     }
     const recipient = await tm.createOrGetUser(TEST_RECIPIENT_REF);
-    const recipientSol = recipient.wallets.find((w) => w.chain_family === "solana")!.address;
-    const out = await tm.sendFunds(sponsor.user_id, { assetId: usdc.id, qty: "0.10", to: recipientSol });
-    ok(`sent         ${out.status}  ${out.sent ?? out.qty} USDC → ${recipientSol.slice(0, 6)}…`);
+    const recipientAddress = recipient.wallets.find((w) => w.chain_family === FUNDING_FAMILY)!.address;
+    const out = await tm.sendFunds(sponsor.user_id, { assetId: usdc.id, qty: "0.10", to: recipientAddress });
+    ok(`sent         ${out.status}  ${out.sent ?? out.qty} USDC → ${recipientAddress.slice(0, 6)}…`);
     info(`explorer ${out.explorer_url ?? "(none)"}`);
-    const back = await tm.sendFunds(recipient.user_id, { assetId: usdc.id, qty: "0.10", to: sponsorSol });
+    const back = await tm.sendFunds(recipient.user_id, { assetId: usdc.id, qty: "0.10", to: sponsorAddress });
     ok(`returned     ${back.status}  ${back.sent ?? back.qty} USDC`);
     info(`explorer ${back.explorer_url ?? "(none)"}`);
   }
