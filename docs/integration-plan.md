@@ -143,7 +143,7 @@ Run with `npm run first-trade` (free mode) and order previews on an empty wallet
 | Our requests resolve to **IN**, stocks allowed | `GET /assets/availability` → `country: "IN"`, `allowed_asset_classes: ["crypto","stock"]` | Run Vercel functions in `bom1` and check this on a health route |
 | **$1.00 minimum on DeFi orders** | `quote.issues`: "Trade size below minimum of $1.00" for $0.10–$0.50 of SOL and CBBTC | Gift amounts start at $1 ($1 / $5 / $10 / $25) |
 | Fee is about **0.2%** | `fee` 0.002 on a $1 buy, 0.004 on $2, for SOL, AAPLC and CBBTC | Show the real fee on the receipt; still need to see whether it's added on top of a buy |
-| **Solana stock tokens unavailable** | AAPLX, TSLAX, NVDAX, SPYX, GLDX: `POST /orders` and `POST /quotes` → `503` at 09:30 UTC (US market closed) | Use Base stocks (AAPLC etc.); recheck xStocks during US market hours |
+| **Solana stock tokens unavailable** | AAPLX, TSLAX, NVDAX, SPYX, GLDX: `POST /orders` and `POST /quotes` → `503` at 09:30 UTC (US market closed). Rechecked at 14:40 UTC (09:40 New York, market open): AAPLX, TSLAX, NVDAX, SPYX still `503` (e.g. request_id `8cbe7f57-9327-4981-9760-be7bbc23e77a`), while AAPLC and NVDAC quoted. So it is not market hours | Use Base stocks (AAPLC etc.); asked True Markets whether xStocks are supported |
 | Base and Robinhood Chain stocks quote normally | AAPLC, NVDAC (Base), AMD, AMZN (Robinhood Chain): quote returned, only "Insufficient balance" | These are the giftable stocks |
 | `POST /quotes` needs `TM-On-Behalf-Of` | Without it: `401`. With it: qty, price, notional, fee | Pass the user id on quotes |
 | `/quotes` doesn't report the $1 minimum | Only `POST /orders` lists it in `quote.issues` | Enforce $1 in our own code |
