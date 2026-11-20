@@ -169,6 +169,7 @@ function log(entry: Record<string, unknown>) {
 interface OrgToken {
   accessToken: string;
   expiresAt: number;
+  mintedAt: number;
   organizationId: string;
 }
 
@@ -231,7 +232,7 @@ export function createLiveClient(): TrueMarketsClient {
       );
     }
     log({ event: "token_minted", expires_at: new Date(expiresAt).toISOString() });
-    return { accessToken: minted.access_token, expiresAt, organizationId };
+    return { accessToken: minted.access_token, expiresAt, mintedAt: Date.now(), organizationId };
   }
 
   /** Cached organization token. No refresh token exists, so we mint a new one 5 minutes early. */
@@ -301,7 +302,9 @@ export function createLiveClient(): TrueMarketsClient {
         await sleep(waitMs + Math.floor(Math.random() * 250));
         continue;
       }
-      if (res.status === 401 && opts.auth && !reauthed) {
+      // A 401 with an older token may mean it expired early: mint once and retry. A 401 with a
+      // fresh token is a real answer (e.g. a user route called without TM-On-Behalf-Of).
+      if (res.status === 401 && opts.auth && !reauthed && token && Date.now() - token.mintedAt > 60_000) {
         reauthed = true;
         token = undefined;
         continue;
