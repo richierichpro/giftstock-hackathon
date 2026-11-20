@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+/* "Ink & Marigold" tokens from design/DESIGN-README.md */
+@theme {
+  --color-ink: #121212;
+  --color-marigold: #ffc53d;
+  --color-marigold-dark: #f2b020;
+  --color-marigold-light: #ffe08a;
+  --color-page: #f4f4f1;
+  --color-card: #ffffff;
+  --color-card-border: #e6e5e0;
+  --color-input-border: #dad9d3;
+  --color-divider: #efeeea;
+  --color-secondary: #55554f;
+  --color-muted: #64635e;
+  --color-success: #1e6b3e;
+  --color-success-bg: #e2f2e8;
+  --color-pending: #e0a100;
+  --color-on-marigold: #3b3108;
+  --color-dark-text: #f4f4f1;
+  --color-dark-secondary: #a9a8a2;
+  --color-dark-border: #3a3a37;
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-inter), sans-serif;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+}

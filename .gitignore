@@ -40,3 +40,12 @@ coverage/
 *.swp
 .idea/
 .claude/settings.local.json
+
+# ---- Package manager extras ----
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
