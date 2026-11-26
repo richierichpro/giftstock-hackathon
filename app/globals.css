@@ -19,6 +19,7 @@
   --color-on-marigold: #3b3108;
   --color-dark-text: #f4f4f1;
   --color-dark-secondary: #a9a8a2;
+  --color-dark-soft: #d6d5cf;
   --color-dark-border: #3a3a37;
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
@@ -28,4 +29,30 @@
 body {
   background: var(--color-page);
   color: var(--color-ink);
+}
+
+/* Visible keyboard focus everywhere. */
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.on-dark :focus-visible {
+  outline-color: var(--color-marigold);
+}
+
+/* The gift box lid on the claim screen floats gently, unless reduced motion is on. */
+@keyframes gs-lid {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(-3deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gs-lid {
+    animation: gs-lid 2.4s ease-in-out infinite;
+    transform-origin: 50% 100%;
+  }
 }
