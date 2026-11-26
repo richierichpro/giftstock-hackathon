@@ -22,6 +22,7 @@ import {
  */
 
 const MOCK_ASSETS: Asset[] = [
+  { id: "mock-usdc-base", symbol: "USDC", name: "USD Coin", chain: "base", venue: "defi", type: "spot", asset_class: "crypto", status: "active", stable: true, tradeable: false, decimals: 6 },
   { id: "mock-usdc-solana", symbol: "USDC", name: "USD Coin", chain: "solana", venue: "defi", type: "spot", asset_class: "crypto", status: "active", stable: true, tradeable: false, decimals: 6 },
   { id: "mock-aaplx-solana", symbol: "AAPLX", name: "Apple", chain: "solana", venue: "defi", type: "spot", asset_class: "stock", status: "active", tradeable: true, decimals: 8 },
   { id: "mock-aaplc-base", symbol: "AAPLC", name: "Apple", chain: "base", venue: "defi", type: "spot", asset_class: "stock", status: "active", tradeable: true, decimals: 8, issuer: "coinbase" },
@@ -30,10 +31,12 @@ const MOCK_ASSETS: Asset[] = [
   { id: "mock-eth-base", symbol: "ETH", name: "Ethereum", chain: "base", venue: "defi", type: "spot", asset_class: "crypto", status: "active", tradeable: true, decimals: 18 },
 ];
 
+/** Mock buys and sells settle in USDC on Base, like the real app's funding chain. */
 const USDC = MOCK_ASSETS[0];
 
 /** Fixed fake prices in USD. */
 const MOCK_PRICES: Record<string, number> = {
+  "mock-usdc-base": 1,
   "mock-usdc-solana": 1,
   "mock-aaplx-solana": 230,
   "mock-aaplc-base": 230,
@@ -47,7 +50,12 @@ function fakeAddress(seed: string, family: "solana" | "evm"): string {
   return family === "evm" ? `0xMOCK${hex.slice(0, 36)}` : `MOCK${hex.slice(0, 40)}`;
 }
 
-export function createMockClient(): TrueMarketsClient {
+export interface MockTrueMarketsClient extends TrueMarketsClient {
+  /** Practice money: adds fake USDC (Base) to a mock user's wallet. Mock mode only. */
+  mockDeposit(userId: string, usd: number): Promise<void>;
+}
+
+export function createMockClient(): MockTrueMarketsClient {
   const usersByRef = new Map<string, OrganizationUser>();
   const usersById = new Map<string, OrganizationUser>();
   /** userId -> assetId -> quantity */
@@ -64,8 +72,8 @@ export function createMockClient(): TrueMarketsClient {
   const wallet = (userId: string) => {
     let w = holdings.get(userId);
     if (!w) {
-      // Every mock user starts with 25 fake USDC so the UI has something to show.
-      w = new Map([[USDC.id, 25]]);
+      // Mock users start empty, like real ones. The sender adds practice money on "Add money".
+      w = new Map();
       holdings.set(userId, w);
     }
     return w;
@@ -77,8 +85,12 @@ export function createMockClient(): TrueMarketsClient {
   const userByAddress = (address: string) =>
     [...usersById.values()].find((u) => u.wallets.some((w) => w.address === address));
 
-  const client: TrueMarketsClient = {
+  const client: MockTrueMarketsClient = {
     mode: "mock",
+    async mockDeposit(userId, usd) {
+      if (!usersById.has(userId)) throw new Error(`Mock: unknown user ${userId}`);
+      add(userId, USDC.id, usd);
+    },
     async organizationId() {
       return "mock-organization";
     },

@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cache Components is off on purpose: almost every GiftStock screen reads the signed-in user and
+  // live balances, so pages render per request (the previous, default model).
   turbopack: {
     rules: {
       "*.css": {

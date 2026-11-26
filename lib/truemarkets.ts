@@ -81,15 +81,16 @@ export function isMockMode(): boolean {
   }
 }
 
-let cachedClient: TrueMarketsClient | undefined;
+// Kept on globalThis so the dev server's hot reloads don't wipe the mock wallets or the token cache.
+const clientCache = globalThis as typeof globalThis & { __giftstockTm?: TrueMarketsClient };
 
 /** The client for the current mode. */
 export function getTrueMarkets(): TrueMarketsClient {
   const mode = getTmMode();
-  if (!cachedClient || cachedClient.mode !== mode) {
-    cachedClient = mode === "mock" ? createMockClient() : createLiveClient();
+  if (!clientCache.__giftstockTm || clientCache.__giftstockTm.mode !== mode) {
+    clientCache.__giftstockTm = mode === "mock" ? createMockClient() : createLiveClient();
   }
-  return cachedClient;
+  return clientCache.__giftstockTm;
 }
 
 // ---------------------------------------------------------------------------------------------
