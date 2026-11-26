@@ -1,8 +1,9 @@
-import { Check, ExternalLink } from "lucide-react";
+import { Check } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { AutoRefresh } from "@/app/_components/client";
+import { ProofLinks } from "@/app/_components/proof-links";
 import { AssetBadge, ButtonLink, Notice, Row, Rows, Screen } from "@/app/_components/ui";
 import { requireUser } from "@/lib/auth";
 import { advanceClaim } from "@/lib/claim";
@@ -79,8 +80,6 @@ function Unwrapped({ gift }: { gift: Gift }) {
   const isAsset = gift.claim_type === "asset";
   const value = gift.executed_value_cents ?? gift.amount_cents;
   const headline = isAsset ? `You own ${formatUsd(value)} of ${asset.name}` : `You have ${formatUsd(value)} in USDC`;
-  const explorer = (isAsset ? gift.order_explorer_url : null) ?? gift.transfer_explorer_url;
-  const explorerName = explorer?.includes("solscan") ? "Solscan" : explorer?.includes("basescan") ? "Basescan" : "the block explorer";
   const fee = Number(gift.fee ?? 0);
   const fallback =
     gift.fallback_reason === "restricted"
@@ -130,14 +129,7 @@ function Unwrapped({ gift }: { gift: Gift }) {
               Completed
             </span>
           </Row>
-          {explorer ? (
-            <a href={explorer} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-between text-sm font-semibold">
-              View on {explorerName}
-              <ExternalLink size={18} aria-hidden="true" />
-            </a>
-          ) : (
-            <p className="m-0 flex min-h-12 items-center text-sm text-muted">No explorer link in practice mode</p>
-          )}
+          <ProofLinks gift={gift} />
         </Rows>
       </div>
 

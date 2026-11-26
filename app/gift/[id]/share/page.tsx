@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 
 import { CopyButton, SubmitButton } from "@/app/_components/client";
 import { TopBar } from "@/app/_components/nav";
-import { ButtonLink, Screen } from "@/app/_components/ui";
+import { ProofLinks } from "@/app/_components/proof-links";
+import { ButtonLink, Rows, Screen } from "@/app/_components/ui";
 import { cancelGiftAction } from "@/app/gift/actions";
 import { requireUser } from "@/lib/auth";
 import { appUrl } from "@/lib/config";
@@ -55,6 +56,14 @@ export default async function SharePage(props: PageProps<"/gift/[id]/share">) {
           <span className="text-[13px] text-secondary">From {gift.sender_name}</span>
         </div>
       </div>
+
+      {gift.status === "completed" ? (
+        <div className="mx-5 mt-5">
+          <Rows title="On-chain proof">
+            <ProofLinks gift={gift} />
+          </Rows>
+        </div>
+      ) : null}
 
       {pending ? (
         <div className="mx-5 mt-5 flex flex-col gap-1.5">
