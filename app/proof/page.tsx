@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 
 import { TopBar } from "@/app/_components/nav";
-import { Notice, Screen } from "@/app/_components/ui";
+import { Notice, Screen, stagger } from "@/app/_components/ui";
 import { formatQty } from "@/lib/money";
 import { getTrueMarkets, type TransactionDetail } from "@/lib/truemarkets";
 import { explorerLink } from "@/lib/wallet";
@@ -37,7 +37,7 @@ export default async function ProofPage() {
   return (
     <Screen>
       <TopBar back="/" title="Proof" />
-      <section className="flex flex-col gap-2 px-5 pt-4">
+      <section className="gs-in flex flex-col gap-2 px-5 pt-4">
         <h2 className="m-0 flex items-center gap-2 font-display text-[30px] leading-[1.08] font-bold tracking-[-0.03em]">
           Every real trade
         </h2>
@@ -53,10 +53,10 @@ export default async function ProofPage() {
         </div>
       ) : (
         <>
-          <p className="m-0 px-5 pt-4 text-sm text-secondary">
+          <p className="gs-in m-0 px-5 pt-4 text-sm text-secondary" style={stagger(2)}>
             <strong className="text-ink">{transfers}</strong> transfers and <strong className="text-ink">{orders}</strong> purchases completed (latest 100).
           </p>
-          <ul className="mx-5 mt-3 mb-4 flex list-none flex-col divide-y divide-divider rounded-[18px] border border-card-border bg-card p-0 px-4">
+          <ul style={stagger(3)} className="gs-in mx-5 mt-3 mb-4 flex list-none flex-col divide-y divide-divider rounded-[18px] border border-card-border bg-card p-0 px-4">
             {rows.length === 0 ? <li className="py-4 text-sm text-secondary">No completed trades yet.</li> : null}
             {rows.map((t) => {
               const link = explorerLink(t.explorer_url, t.tx_hash, t.order?.chain ?? t.transfer?.chain ?? "base");

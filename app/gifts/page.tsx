@@ -17,7 +17,7 @@ export default async function GiftsPage() {
   return (
     <Screen>
       <TopBar title="Gifts you sent" />
-      <section className="flex flex-col gap-2.5 px-5 pt-5 pb-6">
+      <section className="gs-in flex flex-col gap-2.5 px-5 pt-5 pb-6">
         {gifts.length === 0 ? (
           <>
             <p className="m-0 text-[15px] text-secondary">You haven&rsquo;t sent any gifts yet.</p>

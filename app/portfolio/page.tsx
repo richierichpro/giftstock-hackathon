@@ -2,8 +2,9 @@ import { ArrowUpRight, ChevronRight, Gift as GiftIcon, Plus } from "lucide-react
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { CountUp } from "@/app/_components/client";
 import { AccountButton, BottomNav } from "@/app/_components/nav";
-import { AssetBadge, Notice, Screen } from "@/app/_components/ui";
+import { AssetBadge, Notice, Screen, stagger } from "@/app/_components/ui";
 import { getProfile, requireUser } from "@/lib/auth";
 import { chainLabel, GIFT_ASSETS } from "@/lib/gift-assets";
 import { giftTitle, timeAgo } from "@/lib/gift-view";
@@ -75,29 +76,31 @@ export default async function PortfolioPage() {
         <AccountButton name={user.name} />
       </header>
 
-      <section className="flex flex-col gap-1 px-5 pt-[22px]">
+      <section className="gs-in flex flex-col gap-1 px-5 pt-[22px]">
         <span className="text-[13px] text-muted">Total value</span>
         <span className="font-display text-[52px] leading-[1.05] font-bold tracking-[-0.035em] tabular-nums">
-          {portfolio ? formatUsd(totalCents) : "—"}
+          {portfolio ? <CountUp cents={totalCents} /> : "—"}
         </span>
         <span className="text-[13px] text-muted">
           {portfolio ? `${holdings.length} ${holdings.length === 1 ? "holding" : "holdings"}` : "Can't load your wallet right now"}
         </span>
       </section>
 
-      <section className="grid grid-cols-3 gap-2.5 px-5 pt-5">
+      <section className="gs-in grid grid-cols-3 gap-2.5 px-5 pt-5" style={stagger(1)}>
         <QuickAction href="/trade?side=buy" label="Buy more" icon={<Plus size={20} />} />
         <QuickAction href="/trade?side=sell" label="Sell" icon={<ArrowUpRight size={20} />} />
         <QuickAction href="/gift/new" label="Send a gift" icon={<GiftIcon size={20} />} accent />
       </section>
 
       <section className="flex flex-col gap-2.5 px-5 pt-[22px]">
-        <h2 className="m-0 text-[17px] font-semibold">Holdings</h2>
+        <h2 className="gs-in m-0 text-[17px] font-semibold" style={stagger(2)}>
+          Holdings
+        </h2>
         {holdings.length === 0 ? (
           <Notice>Nothing here yet. Gifts you open show up here.</Notice>
         ) : (
-          holdings.map((h) => (
-            <div key={h.key} className="flex items-center gap-3 rounded-[18px] border border-card-border bg-card p-3.5">
+          holdings.map((h, i) => (
+            <div key={h.key} className="gs-in flex items-center gap-3 rounded-[18px] border border-card-border bg-card p-3.5" style={stagger(3 + i)}>
               <AssetBadge ticker={h.ticker} assetClass={h.assetClass} />
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-[15px] font-semibold">{h.name}</span>
@@ -110,7 +113,7 @@ export default async function PortfolioPage() {
       </section>
 
       {activity.length > 0 ? (
-        <section className="flex flex-col gap-2.5 px-5 pt-[22px]">
+        <section className="gs-in flex flex-col gap-2.5 px-5 pt-[22px]" style={stagger(4 + holdings.length)}>
           <h2 className="m-0 text-[17px] font-semibold">Activity</h2>
           {activity.map(({ gift, dir, at }) => (
             <ActivityRow key={`${dir}-${gift.id}`} gift={gift} dir={dir} at={at} />
@@ -118,12 +121,17 @@ export default async function PortfolioPage() {
         </section>
       ) : null}
 
-      <Link href="/gift/new" className="mx-5 mt-5 mb-6 flex items-center gap-3 rounded-[18px] bg-ink p-4 text-dark-text">
+      <Link href="/gift/new" className="group gs-press mx-5 mt-5 mb-6 flex items-center gap-3 rounded-[18px] bg-ink p-4 text-dark-text">
         <span className="flex flex-col gap-0.5">
           <span className="text-[15px] font-semibold">Pass it on</span>
           <span className="text-[13px] text-dark-secondary">Send someone their first share</span>
         </span>
-        <ChevronRight size={22} strokeWidth={2.2} aria-hidden="true" className="ml-auto text-marigold" />
+        <ChevronRight
+          size={22}
+          strokeWidth={2.2}
+          aria-hidden="true"
+          className="ml-auto text-marigold transition-transform duration-200 motion-safe:group-hover:translate-x-1"
+        />
       </Link>
 
       <BottomNav active="portfolio" />
@@ -133,7 +141,10 @@ export default async function PortfolioPage() {
 
 function QuickAction({ href, label, icon, accent = false }: { href: string; label: string; icon: React.ReactNode; accent?: boolean }) {
   return (
-    <Link href={href} className="flex flex-col items-center gap-2 rounded-[18px] border border-card-border bg-card py-3.5 text-[13px] font-semibold">
+    <Link
+      href={href}
+      className="gs-press gs-lift flex flex-col items-center gap-2 rounded-[18px] border border-card-border bg-card py-3.5 text-[13px] font-semibold"
+    >
       <span aria-hidden="true" className={`flex h-10 w-10 items-center justify-center rounded-full ${accent ? "bg-marigold" : "bg-page"}`}>
         {icon}
       </span>

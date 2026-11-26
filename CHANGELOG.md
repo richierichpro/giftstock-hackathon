@@ -2,6 +2,17 @@
 
 All work below was done during the True Markets "Call for Builders" hackathon, unless marked as pre-existing.
 
+## Phase 6: real money only, proof links, motion (2026-11-26)
+
+- **Practice mode removed.** No fake True Markets client, in-memory store or practice accounts:
+  every screen shows real balances and every gift is a real on-chain trade.
+- **Per-gift proof:** the friend's receipt and the sender's gift page link to both transactions
+  (the USDC transfer and the purchase) on the block explorer.
+- **Motion:** screens slide in section by section, buttons press in, amounts count up. On the claim
+  screen the gift box wiggles, and when "Open my gift" is pressed the lid flies off and the asset
+  rises out. The receipt opens with confetti; the waiting screen shows live steps. All CSS, no new
+  packages, and switched off when the phone asks for reduced motion.
+
 ## Phases 2 to 5: the app (2026-11-26)
 
 - **Database and sign-in:** Supabase schema with row-level security

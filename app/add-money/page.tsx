@@ -3,7 +3,7 @@ import QRCode from "qrcode";
 
 import { CopyButton } from "@/app/_components/client";
 import { TopBar } from "@/app/_components/nav";
-import { Notice, Rows, Row, Screen } from "@/app/_components/ui";
+import { Notice, Rows, Row, Screen, stagger } from "@/app/_components/ui";
 import { getProfile, requireUser } from "@/lib/auth";
 import { fundingChain } from "@/lib/config";
 import { chainLabel } from "@/lib/gift-assets";
@@ -31,7 +31,7 @@ export default async function AddMoneyPage() {
   return (
     <Screen>
       <TopBar title="Add money" />
-      <section className="flex flex-col gap-2 px-5 pt-4">
+      <section className="gs-in flex flex-col gap-2 px-5 pt-4">
         <h2 className="m-0 font-display text-[28px] leading-[1.1] font-bold tracking-[-0.02em]">Send USDC on {chain}</h2>
         <p className="m-0 text-[15px] leading-normal text-secondary">
           This is your own wallet address. Send USDC on the {chain} network from an exchange or another wallet. It shows
@@ -41,7 +41,7 @@ export default async function AddMoneyPage() {
 
       {address && qr ? (
         <>
-          <div className="mx-5 mt-5 flex justify-center rounded-[20px] border border-card-border bg-card p-6">
+          <div className="gs-in mx-5 mt-5 flex justify-center rounded-[20px] border border-card-border bg-card p-6" style={stagger(2)}>
             <div
               role="img"
               aria-label={`QR code of your ${chain} deposit address`}
@@ -49,7 +49,7 @@ export default async function AddMoneyPage() {
               dangerouslySetInnerHTML={{ __html: qr }}
             />
           </div>
-          <div className="mx-5 mt-4 flex flex-col gap-1.5">
+          <div className="gs-in mx-5 mt-4 flex flex-col gap-1.5" style={stagger(3)}>
             <label htmlFor="deposit-address" className="text-[13px] font-semibold">
               Your {chain} address
             </label>
@@ -70,14 +70,14 @@ export default async function AddMoneyPage() {
         </div>
       )}
 
-      <div className="mx-5 mt-4">
+      <div className="gs-in mx-5 mt-4" style={stagger(4)}>
         <Notice tone="warn">
           Only send <strong>USDC</strong> on <strong>{chain}</strong>. Other coins or networks can be lost for good.
         </Notice>
       </div>
 
       {balance ? (
-        <div className="mx-5 mt-4">
+        <div className="gs-in mx-5 mt-4" style={stagger(5)}>
           <Rows>
             <Row label="In your wallet">{formatUsd(balance.walletCents)}</Row>
             <Row label="Set aside for gifts">{formatUsd(balance.reservedCents)}</Row>

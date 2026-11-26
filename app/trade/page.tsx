@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { SubmitButton } from "@/app/_components/client";
 import { BottomNav, TopBar } from "@/app/_components/nav";
-import { AssetBadge, buttonClass, Notice, Screen } from "@/app/_components/ui";
+import { AssetBadge, buttonClass, Notice, Screen, stagger } from "@/app/_components/ui";
 import { getProfile, requireUser } from "@/lib/auth";
 import { chainLabel, findGiftAsset, GIFT_AMOUNTS, GIFT_ASSETS } from "@/lib/gift-assets";
 import { formatQty, formatUsd, toCentsFloor } from "@/lib/money";
@@ -33,7 +33,7 @@ export default async function TradePage(props: PageProps<"/trade">) {
   return (
     <Screen>
       <TopBar back="/portfolio" title={side === "buy" ? "Buy more" : "Sell"} />
-      <div className="mx-5 mt-4 grid grid-cols-2 rounded-full border border-card-border bg-card p-1">
+      <div className="gs-in mx-5 mt-4 grid grid-cols-2 rounded-full border border-card-border bg-card p-1">
         {(["buy", "sell"] as const).map((s) => (
           <Link
             key={s}
@@ -66,7 +66,7 @@ async function BuyForm({ assetKey, user }: { profileId: string; assetKey?: strin
   const balance = await senderBalance(await getProfile(user)).catch(() => null);
   return (
     <form action={buyAction} className="flex flex-1 flex-col">
-      <section className="flex flex-col gap-2.5 px-5 pt-5">
+      <section className="gs-in flex flex-col gap-2.5 px-5 pt-5" style={stagger(2)}>
         <h2 className="m-0 text-[17px] font-semibold">What to buy</h2>
         <div className="grid grid-cols-2 gap-2.5">
           {GIFT_ASSETS.map((a) => (
@@ -78,7 +78,7 @@ async function BuyForm({ assetKey, user }: { profileId: string; assetKey?: strin
           ))}
         </div>
       </section>
-      <section className="flex flex-col gap-2.5 px-5 pt-5">
+      <section className="gs-in flex flex-col gap-2.5 px-5 pt-5" style={stagger(2)}>
         <h2 className="m-0 text-[17px] font-semibold">Amount</h2>
         <div className="flex gap-2">
           {GIFT_AMOUNTS.map((v) => (
@@ -91,7 +91,7 @@ async function BuyForm({ assetKey, user }: { profileId: string; assetKey?: strin
           {balance ? `${formatUsd(balance.spendableCents)} free to use (money set aside for gifts isn't included).` : "Balance unavailable right now."}
         </p>
       </section>
-      <div className="mt-auto px-5 pt-6 pb-6">
+      <div className="gs-in mt-auto px-5 pt-6 pb-6" style={stagger(5)}>
         <SubmitButton pendingText="Buying… about 20 seconds" className={buttonClass.primary}>
           Buy now
         </SubmitButton>

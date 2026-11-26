@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { SubmitButton } from "@/app/_components/client";
 import { BottomNav, TopBar } from "@/app/_components/nav";
-import { buttonClass, Screen } from "@/app/_components/ui";
+import { buttonClass, Screen, stagger } from "@/app/_components/ui";
 import { signOutAction } from "@/app/signin/actions";
 import { requireUser } from "@/lib/auth";
 
@@ -20,7 +20,7 @@ export default async function AccountPage() {
   return (
     <Screen>
       <TopBar title="Account" />
-      <section className="flex flex-col gap-1 px-5 pt-6">
+      <section className="gs-in flex flex-col gap-1 px-5 pt-6">
         <p className="m-0 font-display text-[28px] font-bold tracking-[-0.02em]">{user.name}</p>
         {user.email ? <p className="m-0 text-[15px] text-secondary">{user.email}</p> : null}
       </section>
@@ -32,7 +32,7 @@ export default async function AccountPage() {
           </Link>
         ))}
       </nav>
-      <form action={signOutAction} className="px-5 pt-6 pb-6">
+      <form action={signOutAction} className="gs-in px-5 pt-6 pb-6" style={stagger(2)}>
         <SubmitButton pendingText="Signing out…" className={buttonClass.secondary}>
           <LogOut size={18} aria-hidden="true" />
           Sign out
