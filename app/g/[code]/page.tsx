@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { SubmitButton } from "@/app/_components/client";
-import { LogoMark, Screen } from "@/app/_components/ui";
+import { LogoMark, Screen, stagger } from "@/app/_components/ui";
 import { SignInOptions } from "@/app/signin/options";
 import { getSessionUser } from "@/lib/auth";
 import { stocksAllowedIn } from "@/lib/claim";
@@ -93,15 +93,15 @@ export default async function ClaimPage(props: PageProps<"/g/[code]">) {
   );
 
   return (
-    <Screen dark>
+    <Screen dark className="gs-claim">
       <header className="flex items-center gap-2.5 px-5 pt-5">
         <LogoMark />
         <span className="font-display text-[21px] font-bold tracking-[-0.02em]">GiftStock</span>
       </header>
 
       <section className="flex flex-1 flex-col items-center justify-center gap-7 px-7 py-6">
-        <GiftBox />
-        <div className="flex flex-col items-center gap-2.5 text-center">
+        <GiftBox ticker={asUsdc ? "USDC" : asset.ticker} />
+        <div className="gs-in flex flex-col items-center gap-2.5 text-center" style={stagger(3)}>
           <p className="m-0 text-sm text-dark-secondary">A gift for {gift.recipient_name}</p>
           <h1 className="m-0 font-display text-4xl leading-[1.05] font-bold tracking-[-0.03em] text-balance">
             {gift.sender_name} sent you a piece of the market
@@ -111,7 +111,7 @@ export default async function ClaimPage(props: PageProps<"/g/[code]">) {
         </div>
       </section>
 
-      <div className="flex flex-col gap-2.5 px-5 pb-7">
+      <div className="gs-in flex flex-col gap-2.5 px-5 pb-7" style={stagger(5)}>
         {error ? (
           <p role="alert" className="m-0 rounded-[14px] border border-dark-border px-4 py-3 text-sm leading-relaxed text-dark-text">
             {error}
@@ -138,7 +138,7 @@ export default async function ClaimPage(props: PageProps<"/g/[code]">) {
             <input type="hidden" name="as" value={asUsdc ? "usdc" : "asset"} />
             <SubmitButton
               pendingText="Opening your gift… about 20 seconds"
-              className="flex h-14 w-full items-center justify-center rounded-2xl bg-marigold text-base font-semibold text-ink disabled:opacity-80"
+              className="gs-press flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-marigold text-base font-semibold text-ink disabled:opacity-80"
             >
               Open my gift
             </SubmitButton>
@@ -172,13 +172,13 @@ function DarkMessage({ title, body, children }: { title: string; body: string; c
         <LogoMark />
         <span className="font-display text-[21px] font-bold tracking-[-0.02em]">GiftStock</span>
       </header>
-      <section className="flex flex-1 flex-col justify-center gap-3 px-7">
+      <section className="gs-in flex flex-1 flex-col justify-center gap-3 px-7">
         <h1 className="m-0 font-display text-[34px] leading-[1.05] font-bold tracking-[-0.03em]">{title}</h1>
         <p className="m-0 text-base leading-normal text-dark-soft">{body}</p>
         {children}
       </section>
       <div className="px-5 pb-7">
-        <Link href="/" className="flex h-14 items-center justify-center rounded-2xl border border-dark-border text-base font-semibold text-dark-text">
+        <Link href="/" className="gs-press flex h-14 items-center justify-center rounded-2xl border border-dark-border text-base font-semibold text-dark-text">
           Send a gift of your own
         </Link>
       </div>
