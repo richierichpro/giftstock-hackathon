@@ -189,6 +189,13 @@ export function createMemoryStore(): Store {
       db.gifts.set(id, next);
       return next;
     },
+    async casGift(id, expect, patch: GiftPatch) {
+      const g = db.gifts.get(id);
+      if (!g || g.status !== "claiming" || g.claim_step !== expect) return null;
+      const next = { ...g, ...patch };
+      db.gifts.set(id, next);
+      return next;
+    },
     async expireGifts() {
       let n = 0;
       const now = Date.now();

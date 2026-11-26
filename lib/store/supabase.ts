@@ -193,6 +193,13 @@ export function createSupabaseStore(): Store {
       if (error) fail("updating a gift", error);
       return data as Gift;
     },
+    async casGift(id, expect, patch) {
+      let q = sb.from("gifts").update(patch).eq("id", id).eq("status", "claiming");
+      q = expect === null ? q.is("claim_step", null) : q.eq("claim_step", expect);
+      const { data, error } = await q.select("*").maybeSingle();
+      if (error) fail("advancing a claim", error);
+      return (data as Gift | null) ?? null;
+    },
     async expireGifts() {
       const { data, error } = await sb
         .from("gifts")

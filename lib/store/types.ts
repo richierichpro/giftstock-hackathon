@@ -155,6 +155,12 @@ export interface Store {
   /** claiming -> pending, for a claim that failed before any money moved. */
   releaseClaim(id: string): Promise<void>;
   updateGift(id: string, patch: GiftPatch): Promise<Gift>;
+  /**
+   * Compare-and-set on the claim step: applies the patch only if the gift is still "claiming" at
+   * step `expect`. Returns null if another request moved it first, so two requests can never both
+   * run the same money-moving step.
+   */
+  casGift(id: string, expect: ClaimStep | null, patch: GiftPatch): Promise<Gift | null>;
   /** pending gifts past expires_at -> expired. Returns how many. */
   expireGifts(): Promise<number>;
 }

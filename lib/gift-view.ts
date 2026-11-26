@@ -49,3 +49,7 @@ export function senderEvent(gift: Gift): { text: string; tone: SenderEventTone; 
       return { text: `Gift to ${name} needs attention`, tone: "ended", when: gift.created_at };
   }
 }
+
+export function isPastExpiry(iso: string): boolean {
+  return Date.parse(iso) <= Date.now();
+}
