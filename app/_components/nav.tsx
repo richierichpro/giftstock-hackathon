@@ -21,11 +21,16 @@ export function BottomNav({ active }: { active: (typeof tabs)[number]["key"] }) 
             key={key}
             href={href}
             aria-current={current ? "page" : undefined}
-            className={`flex min-h-12 flex-col items-center justify-center gap-1 text-xs ${
+            className={`gs-press flex min-h-12 flex-col items-center justify-center gap-1 text-xs ${
               current ? "font-semibold text-ink" : "font-medium text-muted"
             }`}
           >
-            <Icon size={22} strokeWidth={2} aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-300 ${current ? "bg-marigold-light" : ""}`}
+            >
+              <Icon size={22} strokeWidth={2} />
+            </span>
             {label}
           </Link>
         );
@@ -51,7 +56,7 @@ export function TopBar({
       <Link
         href={back}
         aria-label={close ? "Close" : "Back"}
-        className="flex h-11 w-11 items-center justify-center rounded-full"
+        className="gs-press flex h-11 w-11 items-center justify-center rounded-full"
       >
         {close ? <X size={22} aria-hidden="true" /> : <ArrowLeft size={22} aria-hidden="true" />}
       </Link>
@@ -67,7 +72,7 @@ export function AccountButton({ name }: { name: string }) {
     <Link
       href="/account"
       aria-label="Your account"
-      className="flex h-11 w-11 items-center justify-center rounded-full border border-card-border bg-card text-[15px] font-semibold"
+      className="gs-press gs-lift flex h-11 w-11 items-center justify-center rounded-full border border-card-border bg-card text-[15px] font-semibold"
     >
       {(name.trim()[0] ?? "?").toUpperCase()}
     </Link>

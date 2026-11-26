@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 
 import type { GiftAsset } from "@/lib/gift-assets";
 
@@ -51,13 +51,18 @@ export function AssetBadge({
   );
 }
 
+/** Stagger an entrance animation (.gs-in / .gs-pop): step n waits n x 70ms. */
+export function stagger(i: number): CSSProperties {
+  return { "--i": i } as CSSProperties;
+}
+
 /** The 440px column every screen lives in (full width on phones). */
-export function Screen({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
+export function Screen({ children, dark = false, className = "" }: { children: ReactNode; dark?: boolean; className?: string }) {
   return (
     <div
       className={`mx-auto flex min-h-dvh w-full max-w-[440px] flex-col ${
         dark ? "on-dark bg-ink text-dark-text" : "bg-page text-ink"
-      } lg:min-h-[calc(100dvh-48px)] lg:my-6 lg:rounded-[28px] lg:border lg:border-card-border lg:overflow-hidden`}
+      } lg:min-h-[calc(100dvh-48px)] lg:my-6 lg:rounded-[28px] lg:border lg:border-card-border lg:overflow-hidden ${className}`}
     >
       {children}
     </div>
@@ -65,9 +70,9 @@ export function Screen({ children, dark = false }: { children: ReactNode; dark?:
 }
 
 const primary =
-  "flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-ink px-5 text-base font-semibold text-white disabled:opacity-60";
+  "gs-press flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-ink px-5 text-base font-semibold text-white disabled:opacity-60";
 const secondary =
-  "flex h-14 w-full items-center justify-center gap-2 rounded-2xl border border-input-border bg-card px-5 text-base font-semibold text-ink disabled:opacity-60";
+  "gs-press flex h-14 w-full items-center justify-center gap-2 rounded-2xl border border-input-border bg-card px-5 text-base font-semibold text-ink disabled:opacity-60";
 
 export const buttonClass = { primary, secondary };
 
@@ -112,6 +117,32 @@ export function Notice({ children, tone = "info" }: { children: ReactNode; tone?
       }`}
     >
       {children}
+    </div>
+  );
+}
+
+const CONFETTI_COLORS = ["bg-ink", "bg-white", "bg-marigold-dark", "bg-ink", "bg-white", "bg-marigold-light"];
+
+/**
+ * A one-time burst of paper confetti in the brand colors. Positions come from the index (not
+ * random), so server and browser render the same thing. Shown only when motion is allowed.
+ */
+export function Confetti({ count = 30 }: { count?: number }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      {Array.from({ length: count }, (_, i) => {
+        const long = i % 3 === 0;
+        const style = {
+          left: `${(i * 37 + 5) % 100}%`,
+          width: long ? 5 : 8,
+          height: long ? 13 : 7,
+          borderRadius: i % 4 === 0 ? 999 : 2,
+          "--dx": `${((i * 53) % 90) - 45}px`,
+          "--r": `${((i * 97) % 540) + 180}deg`,
+          "--delay": `${(i % 8) * 60}ms`,
+        } as CSSProperties;
+        return <span key={i} className={`gs-confetti absolute top-0 ${CONFETTI_COLORS[i % CONFETTI_COLORS.length]}`} style={style} />;
+      })}
     </div>
   );
 }

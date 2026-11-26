@@ -1,10 +1,12 @@
 "use client";
 
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, LoaderCircle } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import QRCode from "qrcode";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
+
+import { formatUsd } from "@/lib/money";
 
 /** A form's submit button that shows progress and can't be pressed twice. */
 export function SubmitButton({
@@ -23,7 +25,14 @@ export function SubmitButton({
   const { pending } = useFormStatus();
   return (
     <button type="submit" name={name} value={value} disabled={pending} aria-busy={pending} className={className}>
-      {pending ? pendingText : children}
+      {pending ? (
+        <>
+          <LoaderCircle size={18} aria-hidden="true" className="flex-none motion-safe:animate-spin" />
+          {pendingText}
+        </>
+      ) : (
+        children
+      )}
     </button>
   );
 }
@@ -42,12 +51,39 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
           // Clipboard blocked: the text is still selectable in the field next to the button.
         }
       }}
-      className="flex h-[52px] flex-none items-center gap-1.5 rounded-[14px] border border-input-border bg-card px-4 text-sm font-semibold text-ink"
+      className={`gs-press flex h-[52px] flex-none items-center gap-1.5 rounded-[14px] border px-4 text-sm font-semibold ${
+        copied ? "border-success bg-success-bg text-success" : "border-input-border bg-card text-ink"
+      }`}
     >
-      {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+      {copied ? <Check key="done" size={18} aria-hidden="true" className="gs-pop" /> : <Copy size={18} aria-hidden="true" />}
       <span aria-live="polite">{copied ? "Copied" : label}</span>
     </button>
   );
+}
+
+/**
+ * A dollar amount that counts up from $0 when it first appears. The server renders the real
+ * value, so it's correct without JavaScript and with "reduce motion" on.
+ */
+export function CountUp({ cents, durationMs = 900 }: { cents: number; durationMs?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || cents <= 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / durationMs);
+      el.textContent = formatUsd(Math.round(cents * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frame);
+      el.textContent = formatUsd(cents);
+    };
+  }, [cents, durationMs]);
+  return <span ref={ref}>{formatUsd(cents)}</span>;
 }
 
 /** Re-renders the page every few seconds while a claim finishes on-chain. */

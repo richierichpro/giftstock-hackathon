@@ -40,7 +40,12 @@ body {
   outline-color: var(--color-marigold);
 }
 
-/* The gift box lid on the claim screen floats gently, unless reduced motion is on. */
+/* ---------------------------------------------------------------------------------------------
+   Motion. Every animation lives inside the "no-preference" block below, so phones with
+   "reduce motion" turned on get the same screens, fully visible, with nothing moving.
+   Stagger: put style={{ "--i": n }} on an element to delay it by n steps.
+   --------------------------------------------------------------------------------------------- */
+
 @keyframes gs-lid {
   0%,
   100% {
@@ -50,9 +55,215 @@ body {
     transform: translateY(-8px) rotate(-3deg);
   }
 }
+@keyframes gs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes gs-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes gs-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes gs-wiggle {
+  0%,
+  80%,
+  100% {
+    transform: rotate(0deg);
+  }
+  84% {
+    transform: rotate(-5deg);
+  }
+  88% {
+    transform: rotate(5deg);
+  }
+  92% {
+    transform: rotate(-3deg);
+  }
+  96% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes gs-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  40% {
+    transform: translateY(0) scale(1.06, 0.94);
+  }
+  70% {
+    transform: translateY(-10px) scale(0.97, 1.03);
+  }
+}
+@keyframes gs-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(90deg);
+  }
+}
+@keyframes gs-lid-off {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(8px) rotate(2deg);
+  }
+  100% {
+    transform: translateY(-170px) translateX(40px) rotate(28deg);
+    opacity: 0;
+  }
+}
+@keyframes gs-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(40px) scale(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-46px) scale(1);
+  }
+}
+@keyframes gs-ripple {
+  from {
+    transform: scale(0.85);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes gs-confetti {
+  0% {
+    transform: translate3d(0, -24px, 0) rotate(0deg);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--dx, 0px), 380px, 0) rotate(var(--r, 360deg));
+    opacity: 0;
+  }
+}
+@keyframes gs-draw-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes gs-draw-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* Hidden unless motion is allowed (they only make sense while moving). */
+.gs-confetti,
+.gs-reveal {
+  display: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  /* Screens arrive section by section. */
+  .gs-in {
+    animation: gs-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  .gs-pop {
+    animation: gs-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  .gs-bob {
+    animation: gs-bob 3.2s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * -0.8s);
+  }
+  .gs-twinkle {
+    animation: gs-twinkle 2.4s ease-in-out infinite both;
+    animation-delay: calc(var(--i, 0) * 0.6s);
+  }
+  .gs-ripple {
+    animation: gs-ripple 2s ease-out infinite;
+    animation-delay: calc(var(--i, 0) * 1s);
+  }
+
+  /* Buttons press in; cards lift under a mouse. Separate properties, so they never fight
+     the entrance animations above (which use transform). */
+  .gs-press {
+    transition:
+      scale 0.15s ease,
+      translate 0.2s ease,
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+  .gs-press:active:not(:disabled) {
+    scale: 0.97;
+  }
+  @media (hover: hover) {
+    .gs-lift:hover {
+      translate: 0 -2px;
+      border-color: var(--color-ink);
+    }
+  }
+
+  /* The claim screen's gift box: wiggles "open me", lid floats. */
+  .gs-wiggle {
+    animation: gs-wiggle 4s ease-in-out 1.5s infinite;
+    transform-origin: 50% 90%;
+  }
   .gs-lid {
     animation: gs-lid 2.4s ease-in-out infinite;
     transform-origin: 50% 100%;
+  }
+  /* While "Open my gift" is working: the lid flies off and the asset rises out of the box. */
+  .gs-claim:has(button[aria-busy="true"]) .gs-wiggle {
+    animation: gs-hop 0.9s ease-in-out infinite;
+  }
+  .gs-claim:has(button[aria-busy="true"]) .gs-lid {
+    animation: gs-lid-off 0.9s cubic-bezier(0.5, 0, 0.2, 1) forwards;
+  }
+  .gs-claim:has(button[aria-busy="true"]) .gs-reveal {
+    display: flex;
+    animation: gs-reveal 0.8s 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  .gs-confetti {
+    display: block;
+    animation: gs-confetti 1.8s cubic-bezier(0.25, 0.6, 0.4, 1) both;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  /* The share card's ribbon wraps itself. */
+  .gs-draw-x {
+    animation: gs-draw-x 0.6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both;
+    transform-origin: left center;
+  }
+  .gs-draw-y {
+    animation: gs-draw-y 0.6s cubic-bezier(0.65, 0, 0.35, 1) 0.45s both;
+    transform-origin: center top;
   }
 }
