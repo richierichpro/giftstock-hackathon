@@ -115,12 +115,3 @@ export function Notice({ children, tone = "info" }: { children: ReactNode; tone?
     </div>
   );
 }
-
-/** Practice-mode marker, so fake data can never pass for real trades. */
-export function MockBadge() {
-  return (
-    <span className="rounded-full border border-ink bg-marigold px-2 py-0.5 text-[11px] font-semibold tracking-wide text-ink">
-      MOCK
-    </span>
-  );
-}

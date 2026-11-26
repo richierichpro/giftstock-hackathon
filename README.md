@@ -44,6 +44,8 @@ Sender                                   Friend
 1. **Open `/proof`.** It lists every completed transfer and purchase our organization has made. The
    list comes live from `GET /v1/gateway/organizations/{org}/transactions?status=completed`, and
    every row links to the block explorer. No names or user ids are shown.
+   Each opened gift also shows its own two links (the USDC transfer and the purchase) on the
+   friend's receipt and on the sender's gift page.
 2. **Open `/api/health`.** It shows `"mode": "live"` and what True Markets says our server's
    country may trade (`GET /v1/gateway/assets/availability`).
 3. **Send one yourself** (about $2 of your own USDC on Base):
@@ -91,22 +93,20 @@ Full notes, including what we found in live tests: [docs/integration-plan.md](do
   The API key and signer key are read from environment variables, never sent to the browser and
   never committed. Supabase row-level security is on for every table; the browser can only read its
   own rows.
-- **Practice mode can't run in production.** `TM_MODE=mock` throws if `NODE_ENV` or `VERCEL_ENV` is
-  `production`, and practice pages show a MOCK banner.
+- **No fake mode.** Every screen shows real balances and every gift is a real on-chain trade.
 - **Gift links can't be guessed:** 10 random characters (about 8 x 10^14 options).
 - **Server region:** functions run in Mumbai (`bom1`), because True Markets decides what may be traded
   from the server's IP. Stocks are allowed from India.
 
-## Run it locally (practice mode, no accounts needed)
+## Run it locally
+
+It always talks to the real True Markets API and a real Supabase project (see Deploy for both).
 
 ```bash
 npm install
-cp .env.example .env.local   # TM_MODE=mock, leave Supabase empty
+cp .env.example .env.local   # fill in the True Markets key files and Supabase settings
 npm run dev                  # http://localhost:3000
 ```
-
-Practice mode uses fake money and two practice accounts (a sender and a friend) so you can try the
-whole flow in two browser windows. "Add money" offers $25 of practice money.
 
 | Command | What it does |
 |---|---|
@@ -123,7 +123,6 @@ whole flow in two browser windows. "Add money" offers $25 of practice money.
 
 | Variable | Value |
 |---|---|
-| `TM_MODE` | `live` |
 | `TM_API_KEY_B64` | base64 of the organization API key file (Sensitive) |
 | `TM_SIGNER_KEY_B64` | base64 of the signer key file (Sensitive) |
 | `APP_URL` | `https://<your-app>.vercel.app` |

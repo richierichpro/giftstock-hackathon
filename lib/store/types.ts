@@ -103,7 +103,7 @@ export class StoreError extends Error {
 }
 
 export interface Store {
-  kind: "memory" | "supabase";
+  kind: "supabase";
   getProfile(id: string): Promise<Profile | null>;
   /** Creates the profile or refreshes its name and email. Keeps the True Markets link. */
   upsertProfile(input: { id: string; email: string | null; display_name: string }): Promise<Profile>;

@@ -3,7 +3,6 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 
-import { createMockClient } from "./truemarkets-mock";
 import {
   createStamper,
   decodeJwtClaims,
@@ -43,53 +42,12 @@ export * from "./truemarkets-types";
  * Docs: https://docs.truemarkets.co/gateway.md
  */
 
-// ---------------------------------------------------------------------------------------------
-// Mode: live or mock
-// ---------------------------------------------------------------------------------------------
-
-export type TmMode = "live" | "mock";
-
-function isProductionRuntime(): boolean {
-  return process.env.VERCEL_ENV === "production" || process.env.NODE_ENV === "production";
-}
-
-/**
- * TM_MODE=live|mock. Mock returns canned data for UI work only. It can never run in production:
- * asking for it there throws instead of silently faking trades.
- */
-export function getTmMode(): TmMode {
-  const raw = process.env.TM_MODE?.trim().toLowerCase();
-  let mode: TmMode;
-  if (raw === "live" || raw === "mock") mode = raw;
-  else if (!raw) mode = isProductionRuntime() ? "live" : "mock";
-  else throw new TrueMarketsConfigError(`TM_MODE must be "live" or "mock", got "${raw}".`);
-
-  if (mode === "mock" && isProductionRuntime()) {
-    throw new TrueMarketsConfigError(
-      "TM_MODE=mock is not allowed in production. Set TM_MODE=live with real credentials.",
-    );
-  }
-  return mode;
-}
-
-/** For the UI's MOCK badge. */
-export function isMockMode(): boolean {
-  try {
-    return getTmMode() === "mock";
-  } catch {
-    return false;
-  }
-}
-
-// Kept on globalThis so the dev server's hot reloads don't wipe the mock wallets or the token cache.
+// Kept on globalThis so the dev server's hot reloads don't throw away the cached org token.
 const clientCache = globalThis as typeof globalThis & { __giftstockTm?: TrueMarketsClient };
 
-/** The client for the current mode. */
+/** The True Markets client. There is no fake mode: every call goes to the real Gateway API. */
 export function getTrueMarkets(): TrueMarketsClient {
-  const mode = getTmMode();
-  if (!clientCache.__giftstockTm || clientCache.__giftstockTm.mode !== mode) {
-    clientCache.__giftstockTm = mode === "mock" ? createMockClient() : createLiveClient();
-  }
+  clientCache.__giftstockTm ??= createLiveClient();
   return clientCache.__giftstockTm;
 }
 

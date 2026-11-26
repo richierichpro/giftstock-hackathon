@@ -82,7 +82,7 @@ export async function senderBalance(profile: Profile): Promise<SenderBalance> {
 /** A block explorer link: True Markets' own when it gives one, otherwise built from the hash. */
 export function explorerLink(url: string | null | undefined, txHash: string | null | undefined, chain: string): string | null {
   if (url) return url;
-  if (!txHash || txHash.startsWith("mock-")) return null;
+  if (!txHash) return null;
   if (chain === "base") return `https://basescan.org/tx/${txHash}`;
   if (chain === "solana") return `https://solscan.io/tx/${txHash}`;
   return null;

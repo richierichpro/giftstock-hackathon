@@ -293,9 +293,9 @@ export interface MarketOrderResult {
   quote?: QuoteDetails;
 }
 
-/** Everything GiftStock calls on True Markets. The live and mock clients both implement it. */
+/** Everything GiftStock calls on True Markets. */
 export interface TrueMarketsClient {
-  readonly mode: "live" | "mock";
+  readonly mode: "live";
   organizationId(): Promise<string>;
   listAssets(opts?: { assetClass?: string }): Promise<Asset[]>;
   getRestrictions(): Promise<RestrictionRule[]>;

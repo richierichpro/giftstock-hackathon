@@ -5,7 +5,7 @@ import { supabasePublicEnv } from "@/lib/supabase/env";
 
 /**
  * Keeps the Supabase sign-in fresh: Server Components can't write cookies, so the refreshed
- * session tokens are written here, before the page renders. Does nothing in practice mode.
+ * session tokens are written here, before the page renders. Does nothing if Supabase isn't configured.
  */
 export async function proxy(request: NextRequest) {
   const env = supabasePublicEnv();

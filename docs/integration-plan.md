@@ -98,8 +98,8 @@ README says this plainly.
 | `409 already_submitted` | Read the order instead of executing again |
 
 Every request sends our own `X-Request-Id` (True Markets echoes it as `request_id`), and we log it.
-`TM_MODE=mock` returns canned data for UI work; it throws on startup if `NODE_ENV=production` or
-`VERCEL_ENV=production`, and the UI shows a MOCK badge.
+~~`TM_MODE=mock` returns canned data for UI work.~~ **Removed on 2026-11-26:** the app has no fake
+mode. Every call goes to the real Gateway API.
 
 ## 5. Geographic restrictions (India)
 

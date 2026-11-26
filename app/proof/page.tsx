@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 
 import { TopBar } from "@/app/_components/nav";
-import { MockBadge, Notice, Screen } from "@/app/_components/ui";
+import { Notice, Screen } from "@/app/_components/ui";
 import { formatQty } from "@/lib/money";
-import { getTrueMarkets, isMockMode, type TransactionDetail } from "@/lib/truemarkets";
+import { getTrueMarkets, type TransactionDetail } from "@/lib/truemarkets";
 import { explorerLink } from "@/lib/wallet";
 
 export const metadata: Metadata = {
@@ -39,7 +39,7 @@ export default async function ProofPage() {
       <TopBar back="/" title="Proof" />
       <section className="flex flex-col gap-2 px-5 pt-4">
         <h2 className="m-0 flex items-center gap-2 font-display text-[30px] leading-[1.08] font-bold tracking-[-0.03em]">
-          Every real trade {isMockMode() ? <MockBadge /> : null}
+          Every real trade
         </h2>
         <p className="m-0 text-[15px] leading-normal text-secondary">
           Each gift is a USDC transfer to the friend&rsquo;s wallet and, unless they chose dollars, a purchase in that wallet.

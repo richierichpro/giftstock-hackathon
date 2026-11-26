@@ -4,7 +4,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 
-import { STALE_CLAIM_MS } from "./memory";
 import {
   StoreError,
   type CreateGiftLimits,
@@ -16,6 +15,9 @@ import {
 } from "./types";
 
 /** Postgres store on Supabase. Server only: it uses the service-role key. */
+
+/** A claim that's been "claiming" this long can be resumed by the same friend. */
+const STALE_CLAIM_MS = 90_000;
 
 const RPC_ERRORS: StoreErrorCode[] = ["insufficient_balance"];
 

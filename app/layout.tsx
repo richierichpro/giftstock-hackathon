@@ -2,9 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 
 import { DesktopQr } from "@/app/_components/client";
-import { MockBadge } from "@/app/_components/ui";
-import { isPracticeAuth } from "@/lib/auth";
-import { isMockMode } from "@/lib/truemarkets";
 
 import "./globals.css";
 
@@ -35,16 +32,9 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  const practice = isMockMode() || isPracticeAuth();
   return (
     <html lang="en" className={`${display.variable} ${sans.variable} h-full antialiased`}>
       <body className="min-h-full bg-page font-sans text-ink">
-        {practice ? (
-          <div className="flex items-center justify-center gap-2 bg-ink px-4 py-1.5 text-xs font-medium text-white">
-            <MockBadge />
-            Practice mode: fake money, no real trades
-          </div>
-        ) : null}
         {children}
         <DesktopQr />
       </body>
