@@ -29,28 +29,3 @@ export function appUrl(): string {
 export function fundingChain(): "base" | "solana" {
   return process.env.FUNDING_CHAIN?.trim().toLowerCase() === "solana" ? "solana" : "base";
 }
-
-/** Judge mode: gifts paid by the demo sponsor wallet, with hard limits. */
-export interface DemoLimits {
-  enabled: boolean;
-  /** Required on /judge when set. Shared privately with judges. */
-  accessCode: string | null;
-  perGiftCents: number;
-  perPerson: number;
-  perDayCents: number;
-  totalCents: number;
-}
-
-export function demoLimits(): DemoLimits {
-  return {
-    enabled: process.env.DEMO_ENABLED?.trim().toLowerCase() === "true",
-    accessCode: process.env.JUDGE_ACCESS_CODE?.trim() || null,
-    perGiftCents: 100,
-    perPerson: 3,
-    perDayCents: 1000,
-    totalCents: intEnv("DEMO_TOTAL_BUDGET_USD", 25, 1, 500) * 100,
-  };
-}
-
-/** The True Markets user that funds judge-mode gifts (same ref as scripts/first-trade.ts). */
-export const DEMO_SPONSOR_REF = "giftstock-demo-sponsor";

@@ -78,7 +78,7 @@ export default async function ClaimPage(props: PageProps<"/g/[code]">) {
   const country = (await headers()).get("x-vercel-ip-country");
   const stockBlocked = asset.assetClass === "stock" && !(await stocksAllowedIn(country).catch(() => true));
   if (stockBlocked) asUsdc = true;
-  const ownGift = user && gift.sender_id === user.id && gift.funded_by !== "demo";
+  const ownGift = user && gift.sender_id === user.id;
   const here = `/g/${code}${asUsdc ? "?as=usdc" : ""}`;
 
   const toggle = (

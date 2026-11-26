@@ -47,7 +47,6 @@ export async function createGiftAction(_prev: ComposeState, formData: FormData):
         asset_key: asset.key,
         amount_cents: amountCents,
         hold_cents: holdCents,
-        funded_by: "sender",
         expires_at: new Date(Date.now() + expiryDays() * 86_400_000).toISOString(),
       },
       { availableCents: walletCents },

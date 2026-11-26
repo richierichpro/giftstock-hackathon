@@ -29,7 +29,6 @@ export function SenderGiftRow({ gift, action }: { gift: Gift; action?: ReactNode
         <span className="truncate text-sm font-semibold">{ev.text}</span>
         <span className="text-[13px] text-muted">
           {giftTitle(gift)}
-          {gift.funded_by === "demo" ? " · judge demo" : ""}
         </span>
       </Link>
       <span className="ml-auto flex flex-none items-center gap-2 text-[13px] text-muted">

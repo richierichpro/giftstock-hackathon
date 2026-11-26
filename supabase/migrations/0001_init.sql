@@ -26,7 +26,6 @@ create table public.gifts (
   asset_key text not null check (asset_key in ('apple', 'bitcoin', 'solana', 'ethereum')),
   amount_cents integer not null check (amount_cents between 100 and 2500),
   hold_cents integer not null check (hold_cents >= amount_cents),   -- amount + fee buffer
-  funded_by text not null default 'sender' check (funded_by in ('sender', 'demo')),
   status text not null default 'pending'
     check (status in ('pending', 'claiming', 'completed', 'failed', 'cancelled', 'expired')),
   claim_type text check (claim_type in ('asset', 'usdc')),
@@ -59,36 +58,22 @@ create index gifts_expiry_idx on public.gifts (expires_at) where status = 'pendi
 -- drift out of sync: a reservation ends the moment its gift is claimed, cancelled or expires.
 create view public.reservations
 with (security_invoker = true) as
-select id as gift_id, sender_id as user_id, funded_by, hold_cents as amount_cents, created_at, expires_at
+select id as gift_id, sender_id as user_id, hold_cents as amount_cents, created_at, expires_at
 from public.gifts
 where status in ('pending', 'claiming');
-
--- Judge mode: one row per demo gift, used for the per-person, per-day and total limits.
-create table public.demo_usage (
-  id bigint generated always as identity primary key,
-  user_id uuid not null references public.profiles (id) on delete cascade,
-  gift_id uuid references public.gifts (id) on delete set null,
-  amount_cents integer not null,
-  created_at timestamptz not null default now()
-);
-create index demo_usage_user_idx on public.demo_usage (user_id);
-create index demo_usage_day_idx on public.demo_usage (created_at);
 
 -- Row-level security: read your own rows only. No write policies: writes go through the server.
 alter table public.profiles enable row level security;
 alter table public.gifts enable row level security;
-alter table public.demo_usage enable row level security;
 
 create policy "read own profile" on public.profiles
   for select to authenticated using (id = (select auth.uid()));
 create policy "read gifts I sent or received" on public.gifts
   for select to authenticated using (sender_id = (select auth.uid()) or recipient_id = (select auth.uid()));
-create policy "read own demo usage" on public.demo_usage
-  for select to authenticated using (user_id = (select auth.uid()));
 
--- Creates a gift only if the paying wallet still covers it after every existing reservation.
--- The advisory lock serialises gifts from the same payer, so two at once can't spend the same
--- dollars. Judge-mode gifts also check the per-person, per-day and total demo limits.
+-- Creates a gift only if the sender's wallet still covers it after every existing reservation.
+-- The advisory lock serialises gifts from the same sender, so two at once can't spend the same
+-- dollars.
 create or replace function public.create_gift(
   p_code text,
   p_sender_id uuid,
@@ -98,12 +83,8 @@ create or replace function public.create_gift(
   p_asset_key text,
   p_amount_cents integer,
   p_hold_cents integer,
-  p_funded_by text,
   p_expires_at timestamptz,
-  p_available_cents integer,
-  p_demo_per_person integer default null,
-  p_demo_per_day_cents integer default null,
-  p_demo_total_cents integer default null
+  p_available_cents integer
 ) returns public.gifts
 language plpgsql
 security definer
@@ -113,40 +94,19 @@ declare
   g public.gifts;
   reserved integer;
 begin
-  if p_funded_by = 'demo' then
-    perform pg_advisory_xact_lock(hashtext('giftstock:demo'));
-    if (select count(*) from demo_usage where user_id = p_sender_id) >= p_demo_per_person then
-      raise exception 'demo_limit_person';
-    end if;
-    if (select coalesce(sum(amount_cents), 0) from demo_usage
-        where created_at >= date_trunc('day', now() at time zone 'utc') at time zone 'utc')
-       + p_hold_cents > p_demo_per_day_cents then
-      raise exception 'demo_limit_day';
-    end if;
-    if (select coalesce(sum(amount_cents), 0) from demo_usage) + p_hold_cents > p_demo_total_cents then
-      raise exception 'demo_budget';
-    end if;
-    select coalesce(sum(hold_cents), 0) into reserved
-      from gifts where funded_by = 'demo' and status in ('pending', 'claiming');
-  else
-    perform pg_advisory_xact_lock(hashtext('giftstock:sender:' || p_sender_id::text));
-    select coalesce(sum(hold_cents), 0) into reserved
-      from gifts where funded_by = 'sender' and sender_id = p_sender_id and status in ('pending', 'claiming');
-  end if;
+  perform pg_advisory_xact_lock(hashtext('giftstock:sender:' || p_sender_id::text));
+  select coalesce(sum(hold_cents), 0) into reserved
+    from gifts where sender_id = p_sender_id and status in ('pending', 'claiming');
 
   if reserved + p_hold_cents > p_available_cents then
     raise exception 'insufficient_balance';
   end if;
 
   insert into gifts (code, sender_id, sender_name, recipient_name, note, asset_key,
-                     amount_cents, hold_cents, funded_by, expires_at)
+                     amount_cents, hold_cents, expires_at)
   values (p_code, p_sender_id, p_sender_name, p_recipient_name, p_note, p_asset_key,
-          p_amount_cents, p_hold_cents, p_funded_by, p_expires_at)
+          p_amount_cents, p_hold_cents, p_expires_at)
   returning * into g;
-
-  if p_funded_by = 'demo' then
-    insert into demo_usage (user_id, gift_id, amount_cents) values (p_sender_id, g.id, p_hold_cents);
-  end if;
   return g;
 end;
 $$;

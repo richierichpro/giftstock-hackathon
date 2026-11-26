@@ -2,7 +2,6 @@ import type { GiftAssetKey } from "@/lib/gift-assets";
 
 export type GiftStatus = "pending" | "claiming" | "completed" | "failed" | "cancelled" | "expired";
 export type ClaimType = "asset" | "usdc";
-export type FundedBy = "sender" | "demo";
 /** Where a claim got to, saved before each step so a retry resumes instead of paying twice. */
 export type ClaimStep = "transferring" | "transferred" | "buying" | "done";
 
@@ -26,7 +25,6 @@ export interface Gift {
   amount_cents: number;
   /** What's reserved from the sender's balance: the amount plus a small fee buffer. */
   hold_cents: number;
-  funded_by: FundedBy;
   status: GiftStatus;
   claim_type: ClaimType | null;
   recipient_id: string | null;
@@ -60,7 +58,6 @@ export interface NewGift {
   asset_key: GiftAssetKey;
   amount_cents: number;
   hold_cents: number;
-  funded_by: FundedBy;
   expires_at: string;
 }
 
@@ -87,17 +84,12 @@ export type GiftPatch = Partial<
 >;
 
 export interface CreateGiftLimits {
-  /** Spendable USDC in the paying wallet right now, in cents. */
+  /** Spendable USDC in the sender's wallet right now, in cents. */
   availableCents: number;
-  /** Judge-mode limits, only for funded_by = "demo". */
-  demo?: { perPerson: number; perDayCents: number; totalCents: number };
 }
 
 export type StoreErrorCode =
   | "insufficient_balance"
-  | "demo_limit_person"
-  | "demo_limit_day"
-  | "demo_budget"
   | "not_found";
 
 export class StoreError extends Error {
@@ -110,12 +102,6 @@ export class StoreError extends Error {
   }
 }
 
-export interface DemoUsage {
-  byUser: number;
-  todayCents: number;
-  totalCents: number;
-}
-
 export interface Store {
   kind: "memory" | "supabase";
   getProfile(id: string): Promise<Profile | null>;
@@ -124,16 +110,12 @@ export interface Store {
   setTmUser(id: string, tmUserId: string, depositAddress: string): Promise<void>;
 
   /**
-   * Inserts a gift only if the paying wallet can cover it after everything already reserved
-   * (and, for judge mode, within the demo limits). Atomic: two gifts created at once can't both
-   * spend the same dollars.
+   * Inserts a gift only if the sender's wallet can cover it after everything already reserved.
+   * Atomic: two gifts created at once can't both spend the same dollars.
    */
   createGift(gift: NewGift, limits: CreateGiftLimits): Promise<Gift>;
   /** USDC (cents) reserved by the sender's pending and in-progress gifts. */
   reservedCents(senderId: string): Promise<number>;
-  /** Same, for all judge-mode gifts (paid by the sponsor wallet). */
-  reservedDemoCents(): Promise<number>;
-  demoUsage(userId: string): Promise<DemoUsage>;
 
   getGiftById(id: string): Promise<Gift | null>;
   getGiftByCode(code: string): Promise<Gift | null>;

@@ -17,17 +17,11 @@ import {
 
 /** Postgres store on Supabase. Server only: it uses the service-role key. */
 
-const RPC_ERRORS: StoreErrorCode[] = ["insufficient_balance", "demo_limit_person", "demo_limit_day", "demo_budget"];
+const RPC_ERRORS: StoreErrorCode[] = ["insufficient_balance"];
 
 function fail(what: string, error: { message: string } | null): never {
   throw new Error(`Database error while ${what}: ${error?.message ?? "unknown"}`);
 }
-
-const startOfTodayUtcIso = () => {
-  const d = new Date();
-  d.setUTCHours(0, 0, 0, 0);
-  return d.toISOString();
-};
 
 export function createSupabaseStore(): Store {
   const sb: SupabaseClient = createAdminClient();
@@ -72,12 +66,8 @@ export function createSupabaseStore(): Store {
           p_asset_key: gift.asset_key,
           p_amount_cents: gift.amount_cents,
           p_hold_cents: gift.hold_cents,
-          p_funded_by: gift.funded_by,
           p_expires_at: gift.expires_at,
           p_available_cents: limits.availableCents,
-          p_demo_per_person: limits.demo?.perPerson ?? null,
-          p_demo_per_day_cents: limits.demo?.perDayCents ?? null,
-          p_demo_total_cents: limits.demo?.totalCents ?? null,
         })
         .single();
       if (error) {
@@ -88,20 +78,7 @@ export function createSupabaseStore(): Store {
       return data as Gift;
     },
     async reservedCents(senderId) {
-      return sumHolds((q) => q.eq("user_id", senderId).eq("funded_by", "sender"));
-    },
-    async reservedDemoCents() {
-      return sumHolds((q) => q.eq("funded_by", "demo"));
-    },
-    async demoUsage(userId) {
-      const [mine, today, total] = await Promise.all([
-        sb.from("demo_usage").select("id", { count: "exact", head: true }).eq("user_id", userId),
-        sb.from("demo_usage").select("amount_cents").gte("created_at", startOfTodayUtcIso()),
-        sb.from("demo_usage").select("amount_cents"),
-      ]);
-      if (mine.error || today.error || total.error) fail("reading demo usage", mine.error ?? today.error ?? total.error);
-      const sum = (rows: { amount_cents: number }[] | null) => (rows ?? []).reduce((s, r) => s + r.amount_cents, 0);
-      return { byUser: mine.count ?? 0, todayCents: sum(today.data), totalCents: sum(total.data) };
+      return sumHolds((q) => q.eq("user_id", senderId));
     },
 
     async getGiftById(id) {

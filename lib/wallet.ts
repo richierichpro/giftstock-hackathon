@@ -2,7 +2,7 @@ import "server-only";
 
 import { randomInt } from "node:crypto";
 
-import { DEMO_SPONSOR_REF, fundingChain } from "@/lib/config";
+import { fundingChain } from "@/lib/config";
 import type { GiftAsset } from "@/lib/gift-assets";
 import { toCentsFloor } from "@/lib/money";
 import { getStore, type Profile } from "@/lib/store";
@@ -52,20 +52,6 @@ export async function ensureTmUser(profile: Profile): Promise<TmWallet> {
   const address = addressOn(user, fundingChain());
   await getStore().setTmUser(profile.id, user.user_id, address);
   return { tmUserId: user.user_id, address };
-}
-
-const sponsorHolder = globalThis as typeof globalThis & { __giftstockSponsor?: Promise<TmWallet> };
-
-/** The judge-mode sponsor wallet (funded by us). */
-export function sponsorWallet(): Promise<TmWallet> {
-  sponsorHolder.__giftstockSponsor ??= getTrueMarkets()
-    .createOrGetUser(DEMO_SPONSOR_REF)
-    .then((u) => ({ tmUserId: u.user_id, address: addressOn(u, fundingChain()) }))
-    .catch((err) => {
-      sponsorHolder.__giftstockSponsor = undefined;
-      throw err;
-    });
-  return sponsorHolder.__giftstockSponsor;
 }
 
 /** Spendable USDC in a True Markets wallet, in cents (rounded down). */

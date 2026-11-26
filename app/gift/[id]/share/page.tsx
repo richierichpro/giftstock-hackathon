@@ -28,7 +28,6 @@ export default async function SharePage(props: PageProps<"/gift/[id]/share">) {
     `I sent you ${formatUsdShort(gift.amount_cents)} of ${asset.name} on GiftStock. Open it here: ${link}`,
   )}`;
   const pending = gift.status === "pending";
-  const demo = gift.funded_by === "demo";
 
   return (
     <Screen>
@@ -38,9 +37,7 @@ export default async function SharePage(props: PageProps<"/gift/[id]/share">) {
           {gift.status === "completed" ? "Your gift was opened" : pending || gift.status === "claiming" ? "Your gift is wrapped" : "This gift is closed"}
         </h1>
         <p className="m-0 text-[15px] leading-normal text-secondary">
-          {demo
-            ? "Judge demo: open the link yourself (or send it to someone) to claim it. The demo wallet pays."
-            : gift.status === "completed"
+          {gift.status === "completed"
               ? `${name} opened it. They now own ${giftTitle(gift)}.`
               : `Send this link to ${name}. They can claim it in under a minute, no app or wallet needed.`}
         </p>
@@ -90,13 +87,13 @@ export default async function SharePage(props: PageProps<"/gift/[id]/share">) {
                 {gift.status === "claiming" ? `${name} is opening it now` : `Waiting for ${name} to claim`}
               </p>
               <p className="m-0 text-[13px] text-secondary">
-                Not claimed by {formatDate(gift.expires_at)}? The money is released back to {demo ? "the demo wallet" : "you"}.
+                Not claimed by {formatDate(gift.expires_at)}? The money is released back to you.
               </p>
             </>
           ) : (
             <p className="m-0 text-[13px] text-secondary">
               {gift.status === "cancelled" ? "You cancelled this gift." : gift.status === "expired" ? "This gift expired." : "This gift couldn't be completed."}{" "}
-              The money was released back to {demo ? "the demo wallet" : "your balance"}.
+              The money was released back to your balance.
             </p>
           )}
         </div>

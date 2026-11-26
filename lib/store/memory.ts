@@ -26,21 +26,14 @@ const ACTIVE = new Set(["pending", "claiming"]);
 interface MemoryData {
   profiles: Map<string, Profile>;
   gifts: Map<string, Gift>;
-  demoUsage: { user_id: string; gift_id: string; amount_cents: number; created_at: string }[];
 }
 
 const holder = globalThis as typeof globalThis & { __giftstockMemory?: MemoryData };
 
 function data(): MemoryData {
-  holder.__giftstockMemory ??= { profiles: new Map(), gifts: new Map(), demoUsage: [] };
+  holder.__giftstockMemory ??= { profiles: new Map(), gifts: new Map() };
   return holder.__giftstockMemory;
 }
-
-const startOfTodayUtc = () => {
-  const d = new Date();
-  d.setUTCHours(0, 0, 0, 0);
-  return d.getTime();
-};
 
 export function createMemoryStore(): Store {
   const db = data();
@@ -69,24 +62,7 @@ export function createMemoryStore(): Store {
 
     async createGift(input: NewGift, limits: CreateGiftLimits) {
       // Everything below runs without an await, so it's atomic in a single Node process.
-      if (input.funded_by === "demo") {
-        const demo = limits.demo;
-        if (!demo) throw new Error("Demo limits are required for judge-mode gifts.");
-        const mine = db.demoUsage.filter((u) => u.user_id === input.sender_id).length;
-        if (mine >= demo.perPerson) throw new StoreError("demo_limit_person");
-        const today = db.demoUsage
-          .filter((u) => Date.parse(u.created_at) >= startOfTodayUtc())
-          .reduce((s, u) => s + u.amount_cents, 0);
-        if (today + input.hold_cents > demo.perDayCents) throw new StoreError("demo_limit_day");
-        const total = db.demoUsage.reduce((s, u) => s + u.amount_cents, 0);
-        if (total + input.hold_cents > demo.totalCents) throw new StoreError("demo_budget");
-        if (sumHolds((g) => g.funded_by === "demo") + input.hold_cents > limits.availableCents) {
-          throw new StoreError("insufficient_balance");
-        }
-      } else if (
-        sumHolds((g) => g.funded_by === "sender" && g.sender_id === input.sender_id) + input.hold_cents >
-        limits.availableCents
-      ) {
+      if (sumHolds((g) => g.sender_id === input.sender_id) + input.hold_cents > limits.availableCents) {
         throw new StoreError("insufficient_balance");
       }
 
@@ -115,25 +91,10 @@ export function createMemoryStore(): Store {
         cancelled_at: null,
       };
       db.gifts.set(gift.id, gift);
-      if (input.funded_by === "demo") {
-        db.demoUsage.push({ user_id: input.sender_id, gift_id: gift.id, amount_cents: input.hold_cents, created_at: gift.created_at });
-      }
       return gift;
     },
     async reservedCents(senderId) {
-      return sumHolds((g) => g.funded_by === "sender" && g.sender_id === senderId);
-    },
-    async reservedDemoCents() {
-      return sumHolds((g) => g.funded_by === "demo");
-    },
-    async demoUsage(userId) {
-      return {
-        byUser: db.demoUsage.filter((u) => u.user_id === userId).length,
-        todayCents: db.demoUsage
-          .filter((u) => Date.parse(u.created_at) >= startOfTodayUtc())
-          .reduce((s, u) => s + u.amount_cents, 0),
-        totalCents: db.demoUsage.reduce((s, u) => s + u.amount_cents, 0),
-      };
+      return sumHolds((g) => g.sender_id === senderId);
     },
 
     async getGiftById(id) {

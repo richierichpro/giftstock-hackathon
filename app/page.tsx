@@ -153,9 +153,6 @@ function Landing() {
 
       <div className="mt-auto flex flex-col gap-2.5 px-5 pt-8 pb-7">
         <ButtonLink href="/signin">Start gifting</ButtonLink>
-        <ButtonLink href="/judge" variant="secondary">
-          Try it as a judge
-        </ButtonLink>
         <Link href="/proof" className="flex min-h-11 items-center justify-center gap-1.5 text-sm font-semibold text-secondary">
           See every real trade we&rsquo;ve made
           <ArrowUpRight size={16} aria-hidden="true" />

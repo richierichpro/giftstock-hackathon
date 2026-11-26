@@ -11,7 +11,7 @@ import {
   TrueMarketsError,
   type OrderDetail,
 } from "@/lib/truemarkets";
-import { ensureTmUser, explorerLink, fundingUsdc, listingFor, sponsorWallet } from "@/lib/wallet";
+import { ensureTmUser, explorerLink, fundingUsdc, listingFor } from "@/lib/wallet";
 
 /**
  * Claiming a gift, as a step machine:
@@ -72,7 +72,6 @@ export async function stocksAllowedIn(country: string | null): Promise<boolean> 
 // ---------------------------------------------------------------------------------------------
 
 async function sourceWallet(gift: Gift): Promise<string> {
-  if (gift.funded_by === "demo") return (await sponsorWallet()).tmUserId;
   const sender = await getStore().getProfile(gift.sender_id);
   if (!sender?.tm_user_id) throw new Error("The sender has no True Markets wallet.");
   return sender.tm_user_id;

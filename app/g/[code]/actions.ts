@@ -22,7 +22,7 @@ export async function claimGiftAction(formData: FormData) {
   if (!gift) redirect(`/g/${code}`);
   if (gift.status === "claiming" && gift.recipient_id === user.id) redirect(`/g/${code}/opened`);
   if (gift.status !== "pending") redirect(`/g/${code}`);
-  if (gift.sender_id === user.id && gift.funded_by !== "demo") redirect(`/g/${code}?error=own_gift`);
+  if (gift.sender_id === user.id) redirect(`/g/${code}?error=own_gift`);
 
   const profile = await getProfile(user);
   const country = (await headers()).get("x-vercel-ip-country");
