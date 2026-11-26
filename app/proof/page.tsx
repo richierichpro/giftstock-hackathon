@@ -1,5 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 
 import { TopBar } from "@/app/_components/nav";
 import { MockBadge, Notice, Screen } from "@/app/_components/ui";
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
  * GET /v1/gateway/organizations/{org}/transactions. No names or user ids are shown.
  */
 export default async function ProofPage() {
+  await connection(); // always live: never prerendered at build time
   const tm = getTrueMarkets();
   let rows: TransactionDetail[] = [];
   let orgId: string | null = null;

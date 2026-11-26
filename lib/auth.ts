@@ -3,6 +3,7 @@ import "server-only";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
@@ -69,6 +70,8 @@ async function readPracticeSession(): Promise<SessionUser | null> {
 
 /** The signed-in person, or null. Read once per request. */
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
+  // Always per request: a page that asks who's signed in must never be prerendered.
+  await connection();
   if (isPracticeAuth()) return readPracticeSession();
   if (!isSupabaseConfigured()) return null;
   const supabase = await createSessionClient();

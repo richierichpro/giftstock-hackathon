@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 
 import { getTrueMarkets } from "@/lib/truemarkets";
 
@@ -7,6 +7,7 @@ import { getTrueMarkets } from "@/lib/truemarkets";
  * server's country may trade (it decides by the request's IP, so this shows the Vercel region works).
  */
 export async function GET() {
+  await connection();
   const tm = getTrueMarkets();
   try {
     const availability = await tm.getAvailability();
