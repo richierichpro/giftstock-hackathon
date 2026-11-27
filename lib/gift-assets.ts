@@ -22,6 +22,11 @@ export interface GiftAsset {
   privateCompany?: boolean;
   /** Shown first: on the home picker, the demo and the trade screen. */
   featured?: boolean;
+  /**
+   * True Markets' economic_asset_id: what the public Market Data API is keyed by. Stored here so
+   * prices don't need the 2.9 MB asset catalog; if one ever stops working, the catalog is used.
+   */
+  priceId?: string;
 }
 
 /**
@@ -29,22 +34,22 @@ export interface GiftAsset {
  * live quote on 2026-11-27) and three cryptos. Names and symbols are True Markets' own.
  */
 export const GIFT_ASSETS: readonly GiftAsset[] = [
-  { key: "apple", ticker: "AAPL", name: "Apple", symbol: "AAPLC", chain: "base", assetClass: "stock", featured: true },
-  { key: "bitcoin", ticker: "BTC", name: "Bitcoin", symbol: "CBBTC", chain: "base", assetClass: "crypto", featured: true },
-  { key: "solana", ticker: "SOL", name: "Solana", symbol: "SOL", chain: "solana", assetClass: "crypto", featured: true },
-  { key: "ethereum", ticker: "ETH", name: "Ethereum", symbol: "ETH", chain: "base", assetClass: "crypto", featured: true },
-  { key: "nvidia", ticker: "NVDA", name: "NVIDIA", symbol: "NVDAC", chain: "base", assetClass: "stock" },
-  { key: "tesla", ticker: "TSLA", name: "Tesla", symbol: "TSLAC", chain: "base", assetClass: "stock" },
-  { key: "microsoft", ticker: "MSFT", name: "Microsoft", symbol: "MSFTC", chain: "base", assetClass: "stock" },
-  { key: "amazon", ticker: "AMZN", name: "Amazon", symbol: "AMZNC", chain: "base", assetClass: "stock" },
-  { key: "alphabet", ticker: "GOOGL", name: "Alphabet", symbol: "GOOGLC", chain: "base", assetClass: "stock" },
-  { key: "meta", ticker: "META", name: "Meta", symbol: "METAC", chain: "base", assetClass: "stock" },
-  { key: "palantir", ticker: "PLTR", name: "Palantir", symbol: "PLTRC", chain: "base", assetClass: "stock" },
-  { key: "micron", ticker: "MU", name: "Micron", symbol: "MUC", chain: "base", assetClass: "stock" },
-  { key: "sandisk", ticker: "SNDK", name: "SanDisk", symbol: "SNDKC", chain: "base", assetClass: "stock" },
-  { key: "strategy", ticker: "MSTR", name: "Strategy", symbol: "MSTRC", chain: "base", assetClass: "stock" },
-  { key: "spacex", ticker: "SPCX", name: "SpaceX", symbol: "SPCXC", chain: "base", assetClass: "stock", privateCompany: true },
-  { key: "anthropic", ticker: "ANTH", name: "Anthropic", symbol: "antc", chain: "base", assetClass: "stock", privateCompany: true },
+  { key: "apple", priceId: "3ee17c6c-9940-452d-b7b4-a3b086f6da94", ticker: "AAPL", name: "Apple", symbol: "AAPLC", chain: "base", assetClass: "stock", featured: true },
+  { key: "bitcoin", priceId: "8986365a-7a05-479d-85a9-0357b0b11e0f", ticker: "BTC", name: "Bitcoin", symbol: "CBBTC", chain: "base", assetClass: "crypto", featured: true },
+  { key: "solana", priceId: "3608bc7f-abb6-4bcb-b3a9-7990adfcbccc", ticker: "SOL", name: "Solana", symbol: "SOL", chain: "solana", assetClass: "crypto", featured: true },
+  { key: "ethereum", priceId: "d55cca34-5afd-494f-a943-ffe0fdc0d7b5", ticker: "ETH", name: "Ethereum", symbol: "ETH", chain: "base", assetClass: "crypto", featured: true },
+  { key: "nvidia", priceId: "b58e6ba0-ecb9-492b-86c6-4aeba2b201fb", ticker: "NVDA", name: "NVIDIA", symbol: "NVDAC", chain: "base", assetClass: "stock" },
+  { key: "tesla", priceId: "b019852f-b861-4667-964b-898762a4abf7", ticker: "TSLA", name: "Tesla", symbol: "TSLAC", chain: "base", assetClass: "stock" },
+  { key: "microsoft", priceId: "06612c72-0dc1-4387-8143-077f50803143", ticker: "MSFT", name: "Microsoft", symbol: "MSFTC", chain: "base", assetClass: "stock" },
+  { key: "amazon", priceId: "9d0be791-95c6-41c9-8cb8-7933d04548ef", ticker: "AMZN", name: "Amazon", symbol: "AMZNC", chain: "base", assetClass: "stock" },
+  { key: "alphabet", priceId: "4e8e33ab-343b-4c0a-8ecc-fab83b142f22", ticker: "GOOGL", name: "Alphabet", symbol: "GOOGLC", chain: "base", assetClass: "stock" },
+  { key: "meta", priceId: "ca7522b6-b929-42df-abfe-a37a288136cb", ticker: "META", name: "Meta", symbol: "METAC", chain: "base", assetClass: "stock" },
+  { key: "palantir", priceId: "b25f5a97-e106-4b98-b5b1-f341b3bc0cb1", ticker: "PLTR", name: "Palantir", symbol: "PLTRC", chain: "base", assetClass: "stock" },
+  { key: "micron", priceId: "288f8786-be1b-4b77-9ce9-6c79f47c0753", ticker: "MU", name: "Micron", symbol: "MUC", chain: "base", assetClass: "stock" },
+  { key: "sandisk", priceId: "d06635c1-0308-41cb-a807-b580e256d7f0", ticker: "SNDK", name: "SanDisk", symbol: "SNDKC", chain: "base", assetClass: "stock" },
+  { key: "strategy", priceId: "fc213911-5cc9-4cdc-a185-bca70a0cc4dd", ticker: "MSTR", name: "Strategy", symbol: "MSTRC", chain: "base", assetClass: "stock" },
+  { key: "spacex", priceId: "952e41f3-320f-43c3-8ead-ad69c8d4e7a6", ticker: "SPCX", name: "SpaceX", symbol: "SPCXC", chain: "base", assetClass: "stock", privateCompany: true },
+  { key: "anthropic", priceId: "d809be18-c165-40db-8425-aec10b589365", ticker: "ANTH", name: "Anthropic", symbol: "antc", chain: "base", assetClass: "stock", privateCompany: true },
 ];
 
 /** The four shown first (home picker, demo, trade screen). */

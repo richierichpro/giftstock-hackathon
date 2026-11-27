@@ -1,7 +1,7 @@
 import "server-only";
 
 import { GIFT_ASSETS, type GiftAsset } from "@/lib/gift-assets";
-import { getTrueMarkets } from "@/lib/truemarkets";
+import { getTrueMarkets, TrueMarketsError } from "@/lib/truemarkets";
 
 /*
  * Live prices for the Markets screens, from True Markets' public Market Data API. Read-only: no
@@ -50,11 +50,31 @@ function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<
   return value;
 }
 
-/** The catalog's economic id for an asset (what the Market Data API is keyed by). */
-async function economicId(asset: GiftAsset): Promise<string | null> {
+/** The economic id from True Markets' catalog (a 2.9 MB download, so only used as a fallback). */
+async function catalogId(asset: GiftAsset): Promise<string | null> {
   const assets = await getTrueMarkets().listAssets({ assetClass: "crypto,stock" });
   const listing = assets.find((a) => a.symbol === asset.symbol && a.chain === asset.chain && a.venue === "defi");
   return listing?.economic_asset_id ?? null;
+}
+
+/**
+ * Runs a Market Data call with the asset's stored price id. If True Markets doesn't know that id
+ * (it was re-listed, say), looks the current one up in the catalog and tries once more.
+ */
+async function withPriceId<T>(asset: GiftAsset, call: (id: string) => Promise<T>): Promise<T | null> {
+  if (asset.priceId) {
+    try {
+      return await call(asset.priceId);
+    } catch (err) {
+      // "symbol not found" means the id is unknown, worth a catalog lookup. "no price data found"
+      // means the id is fine but there's no data for this range: nothing to retry.
+      const unknownId = err instanceof TrueMarketsError && err.status === 404 && /symbol not found/i.test(err.message);
+      if (!unknownId) throw err;
+    }
+  }
+  const id = await catalogId(asset);
+  if (!id || id === asset.priceId) return null;
+  return call(id);
 }
 
 function num(v: string | undefined): number | null {
@@ -63,9 +83,8 @@ function num(v: string | undefined): number | null {
 }
 
 async function loadQuote(asset: GiftAsset): Promise<MarketQuote> {
-  const id = await economicId(asset);
-  if (!id) return { asset, price: null, change24hPct: null, high24h: null, low24h: null };
-  const summary = await getTrueMarkets().getPriceSummary(id);
+  const summary = await withPriceId(asset, (id) => getTrueMarkets().getPriceSummary(id));
+  if (!summary) return { asset, price: null, change24hPct: null, high24h: null, low24h: null };
   const latest = summary.candles.find((c) => c.interval === "30s") ?? summary.candles[0];
   const day = summary.candles.find((c) => c.interval === "24h");
   const price = num(latest?.closePrice);
@@ -114,10 +133,11 @@ export function priceSeries(asset: GiftAsset, range: ChartRange): Promise<PriceP
   // A failure isn't cached (cached() drops rejected promises), so the next visit tries again.
   // The resolution is part of the key, so changing CHART_RANGES never serves old, coarser data.
   return cached(`series:${asset.key}:${range}:${CHART_RANGES[range].resolution}`, SERIES_TTL_MS, async () => {
-    const id = await economicId(asset);
-    if (!id) return null;
     const { window, resolution } = CHART_RANGES[range];
-    const history = await withHistorySlot(() => getTrueMarkets().getPriceHistory(id, window, resolution));
+    const history = await withPriceId(asset, (id) =>
+      withHistorySlot(() => getTrueMarkets().getPriceHistory(id, window, resolution)),
+    );
+    if (!history) return null;
     const points = (history.points ?? [])
       .map((p) => ({ t: p.t, price: Number(p.price) }))
       .filter((p) => Number.isFinite(p.price) && p.price > 0);

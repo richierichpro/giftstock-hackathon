@@ -149,6 +149,12 @@ interface RequestOptions {
    * 429 is always retried: the request was rejected before it ran.
    */
   retry?: "safe" | "none";
+  /**
+   * Public, read-only GETs only (market data): keep the answer in Next's shared data cache for
+   * this many seconds, so every server instance (and every cold start) can reuse it. Such
+   * requests carry no token and no random request id, because either would make each one unique.
+   */
+  revalidate?: number;
 }
 
 export function createLiveClient(): TrueMarketsClient {
@@ -215,10 +221,15 @@ export function createLiveClient(): TrueMarketsClient {
     }
     const maxAttempts = 4;
     let reauthed = false;
+    const cacheable = opts.revalidate !== undefined;
+    if (cacheable && (method !== "GET" || opts.auth || opts.onBehalfOf || opts.body !== undefined)) {
+      throw new Error("Only public, read-only GET requests may be cached.");
+    }
 
     for (let attempt = 1; ; attempt++) {
       const requestId = randomUUID();
-      const headers: Record<string, string> = { Accept: "application/json", "X-Request-Id": requestId };
+      const headers: Record<string, string> = { Accept: "application/json" };
+      if (!cacheable) headers["X-Request-Id"] = requestId;
       if (opts.body !== undefined) headers["Content-Type"] = "application/json";
       if (opts.auth) headers.Authorization = `Bearer ${(await getToken()).accessToken}`;
       if (opts.onBehalfOf) headers["TM-On-Behalf-Of"] = opts.onBehalfOf;
@@ -231,7 +242,7 @@ export function createLiveClient(): TrueMarketsClient {
           headers,
           body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
           signal: AbortSignal.timeout(45_000),
-          cache: "no-store",
+          ...(cacheable ? { next: { revalidate: opts.revalidate } } : { cache: "no-store" as const }),
         });
       } catch (err) {
         log({ method, path, status: "network_error", request_id: requestId, attempt, ms: Date.now() - started });
@@ -533,6 +544,7 @@ export function createLiveClient(): TrueMarketsClient {
       return request<PriceSummary>("GET", "/v1/defi/market/prices", {
         query: { asset_id: economicAssetId },
         retry: "none",
+        revalidate: 60,
       });
     },
 
@@ -540,6 +552,7 @@ export function createLiveClient(): TrueMarketsClient {
       return request<PriceHistory>("GET", "/v1/defi/market/prices/history", {
         query: { asset_id: economicAssetId, window, resolution },
         retry: "none",
+        revalidate: 600,
       });
     },
 
