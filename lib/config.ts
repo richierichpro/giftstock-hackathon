@@ -29,3 +29,21 @@ export function appUrl(): string {
 export function fundingChain(): "base" | "solana" {
   return process.env.FUNDING_CHAIN?.trim().toLowerCase() === "solana" ? "solana" : "base";
 }
+
+/**
+ * Which True Markets environment we talk to, decided by TM_API_BASE alone so it can't drift:
+ * "uat" is True Markets' test environment, with pretend money; anything else is real money.
+ */
+export function tmEnvironment(): "production" | "uat" {
+  const base = process.env.TM_API_BASE?.trim() || "https://api.truemarkets.co";
+  try {
+    return new URL(base).hostname.split(".").includes("uat") ? "uat" : "production";
+  } catch {
+    return "production";
+  }
+}
+
+/** True when balances are pretend money (True Markets UAT). Every screen says so. */
+export function isTestMoney(): boolean {
+  return tmEnvironment() === "uat";
+}

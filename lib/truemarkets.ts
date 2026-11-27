@@ -3,6 +3,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 
+import { tmEnvironment } from "./config";
 import {
   createStamper,
   decodeJwtClaims,
@@ -25,6 +26,7 @@ import {
   type OrderDetail,
   type OrganizationUser,
   type Page,
+  type PaperDepositResponse,
   type PortfolioResponse,
   type QuoteResponse,
   type RestrictionRule,
@@ -152,6 +154,7 @@ export function createLiveClient(): TrueMarketsClient {
   if (!apiBase.startsWith("https://")) {
     throw new TrueMarketsConfigError("TM_API_BASE must be an https URL.");
   }
+  const environment = tmEnvironment();
 
   let apiKey: OrgApiKey | undefined;
   let signer: SignerKey | undefined;
@@ -397,6 +400,7 @@ export function createLiveClient(): TrueMarketsClient {
 
   const client: TrueMarketsClient = {
     mode: "live",
+    environment,
 
     async organizationId() {
       return (await getToken()).organizationId;
@@ -489,21 +493,26 @@ export function createLiveClient(): TrueMarketsClient {
         retry: "safe",
         body: { asset_id: params.assetId, qty: params.qty, qty_unit: "base", to: params.to },
       });
-      const sign = getStamper();
-      const signatures = (created.payloads ?? []).map((p) => sign.stamp(p.payload));
-
       let transfer: TransferDetail;
-      try {
-        transfer = await request<TransferDetail>("POST", `/v1/gateway/transfers/${created.id}/execute`, {
-          auth: true,
-          onBehalfOf: userId,
-          retry: "none",
-          body: { signatures, auth_type: "api_key" },
-        });
-      } catch (err) {
-        // 409: this transfer was already executed. Read it rather than sending again.
-        if (!(err instanceof TrueMarketsError && err.status === 409)) throw err;
+      const payloads = created.payloads ?? [];
+      if (payloads.length === 0 && created.status !== "awaiting_signature") {
+        // Nothing to sign: already submitted (True Markets' test environment settles this way).
         transfer = await getTransfer(userId, created.id);
+      } else {
+        const sign = getStamper();
+        const signatures = payloads.map((p) => sign.stamp(p.payload));
+        try {
+          transfer = await request<TransferDetail>("POST", `/v1/gateway/transfers/${created.id}/execute`, {
+            auth: true,
+            onBehalfOf: userId,
+            retry: "none",
+            body: { signatures, auth_type: "api_key" },
+          });
+        } catch (err) {
+          // 409: this transfer was already executed. Read it rather than sending again.
+          if (!(err instanceof TrueMarketsError && err.status === 409)) throw err;
+          transfer = await getTransfer(userId, created.id);
+        }
       }
 
       const deadline = Date.now() + 60_000;
@@ -515,6 +524,22 @@ export function createLiveClient(): TrueMarketsClient {
     },
 
     getTransfer,
+
+    async paperDeposit(userId, params): Promise<PaperDepositResponse> {
+      // Belt and braces: production answers 404 anyway, but we never even ask it.
+      if (environment !== "uat") {
+        throw new TrueMarketsConfigError("Test money exists only in True Markets UAT.");
+      }
+      assertPositiveDecimal(params.amount, "amount");
+      return request<PaperDepositResponse>("POST", "/v1/gateway/paper/deposits", {
+        auth: true,
+        onBehalfOf: userId,
+        retry: "none",
+        // allocate: false keeps it in the on-chain (DeFi) wallet, where gifts are paid from.
+        body: { asset_id: params.assetId, amount: params.amount, allocate: false },
+      });
+    },
+
     placeOrder,
     signAndExecute,
 

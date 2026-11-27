@@ -2,7 +2,7 @@ import "server-only";
 
 import { randomInt } from "node:crypto";
 
-import { fundingChain } from "@/lib/config";
+import { fundingChain, isTestMoney } from "@/lib/config";
 import type { GiftAsset } from "@/lib/gift-assets";
 import { toCentsFloor } from "@/lib/money";
 import { getStore, type Profile } from "@/lib/store";
@@ -99,4 +99,15 @@ export function newGiftCode(): string {
 
 export function isGiftCode(code: string): boolean {
   return /^[a-z2-9]{10}$/.test(code);
+}
+
+/** How much pretend USDC one tap of "Add test money" adds (True Markets UAT only). */
+export const TEST_MONEY_USD = 50;
+
+/** UAT only: adds pretend USDC to this person's wallet. Never runs against real money. */
+export async function addTestMoney(profile: Profile): Promise<void> {
+  if (!isTestMoney()) throw new Error("Test money is only available in True Markets UAT.");
+  const { tmUserId } = await ensureTmUser(profile);
+  const usdc = await fundingUsdc();
+  await getTrueMarkets().paperDeposit(tmUserId, { assetId: usdc.id, amount: String(TEST_MONEY_USD) });
 }

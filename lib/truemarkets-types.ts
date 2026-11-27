@@ -293,9 +293,18 @@ export interface MarketOrderResult {
   quote?: QuoteDetails;
 }
 
+/** POST /paper/deposits (UAT only): pretend funds added to a user's paper wallet. */
+export interface PaperDepositResponse {
+  asset_id: string;
+  amount: string;
+  wallet_balance: string;
+}
+
 /** Everything GiftStock calls on True Markets. */
 export interface TrueMarketsClient {
   readonly mode: "live";
+  /** "uat" = True Markets' test environment with pretend money; "production" = real money. */
+  readonly environment: "production" | "uat";
   organizationId(): Promise<string>;
   listAssets(opts?: { assetClass?: string }): Promise<Asset[]>;
   getRestrictions(): Promise<RestrictionRule[]>;
@@ -310,6 +319,8 @@ export interface TrueMarketsClient {
     params: { assetId: string; qty: string; to: string },
   ): Promise<TransferDetail>;
   getTransfer(userId: string, transferId: string): Promise<TransferDetail>;
+  /** UAT only: add pretend USDC to a user's wallet. Refused (never sent) against production. */
+  paperDeposit(userId: string, params: { assetId: string; amount: string }): Promise<PaperDepositResponse>;
   placeOrder(userId: string, params: MarketOrderParams): Promise<CreateOrderResponse>;
   signAndExecute(userId: string, order: CreateOrderResponse): Promise<OrderDetail>;
   marketOrder(
