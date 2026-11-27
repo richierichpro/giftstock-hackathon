@@ -121,9 +121,6 @@ export default async function SharePage(props: PageProps<"/gift/[id]/share">) {
               <Share size={20} aria-hidden="true" />
               Share on WhatsApp
             </a>
-            <ButtonLink href={`/g/${gift.code}?preview=1`} variant="secondary">
-              Preview what {name} sees
-            </ButtonLink>
             <form action={cancelGiftAction} className="flex justify-center">
               <input type="hidden" name="id" value={gift.id} />
               <SubmitButton pendingText="Cancelling…" className="min-h-11 px-3 text-sm font-semibold text-secondary underline underline-offset-[3px]">

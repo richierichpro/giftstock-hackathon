@@ -48,7 +48,6 @@ export default async function ClaimPage(props: PageProps<"/g/[code]">) {
   const { code } = await props.params;
   const params = await props.searchParams;
   let asUsdc = params.as === "usdc";
-  const preview = params.preview === "1";
   const error = typeof params.error === "string" ? ERRORS[params.error] : undefined;
 
   const gift = await loadGift(code);
@@ -118,14 +117,7 @@ export default async function ClaimPage(props: PageProps<"/g/[code]">) {
           </p>
         ) : null}
 
-        {preview ? (
-          <p className="m-0 rounded-[14px] border border-dark-border px-4 py-3 text-center text-sm text-dark-soft">
-            This is a preview of what {gift.recipient_name} sees.{" "}
-            <Link href={`/gift/${gift.id}/share`} className="font-semibold text-dark-text underline underline-offset-[3px]">
-              Back to your gift
-            </Link>
-          </p>
-        ) : ownGift ? (
+        {ownGift ? (
           <p className="m-0 rounded-[14px] border border-dark-border px-4 py-3 text-center text-sm text-dark-soft">
             This is your gift to {gift.recipient_name}.{" "}
             <Link href={`/gift/${gift.id}/share`} className="font-semibold text-dark-text underline underline-offset-[3px]">
@@ -152,7 +144,7 @@ export default async function ClaimPage(props: PageProps<"/g/[code]">) {
           <p className="m-0 text-center text-[13px] leading-snug text-dark-soft">
             Tokenized stocks aren&rsquo;t available where you are, so this gift arrives as {amount} in USDC.
           </p>
-        ) : preview || ownGift ? null : (
+        ) : ownGift ? null : (
           toggle
         )}
 
