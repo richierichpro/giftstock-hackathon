@@ -60,13 +60,19 @@ function Nav() {
         <a href="#how" className="hidden min-h-11 items-center px-3 text-sm font-medium text-secondary hover:text-ink md:flex">
           How it works
         </a>
+        <Link href="/markets" className="flex min-h-11 items-center px-3 text-sm font-medium text-secondary hover:text-ink">
+          Markets
+        </Link>
         <Link href="/proof" className="hidden min-h-11 items-center px-3 text-sm font-medium text-secondary hover:text-ink md:flex">
           Proof
         </Link>
-        <Link href="/demo" className="flex min-h-11 items-center px-3 text-sm font-medium text-secondary hover:text-ink">
+        <Link href="/demo" className="hidden min-h-11 items-center px-3 text-sm font-medium text-secondary hover:text-ink sm:flex">
           Demo
         </Link>
-        <Link href="/signin" className="gs-press ml-1 flex h-10 items-center rounded-full bg-ink px-4 text-sm font-semibold text-white">
+        <Link
+          href="/signin"
+          className="gs-press ml-1 flex h-10 items-center rounded-full bg-ink px-4 text-sm font-semibold whitespace-nowrap text-white"
+        >
           Try now
         </Link>
       </nav>
@@ -90,8 +96,8 @@ function Hero() {
           <span className="[box-shadow:inset_0_-0.26em_0_var(--color-marigold)]">piece of the market</span>.
         </h1>
         <p className="gs-in m-0 max-w-[34rem] text-[17px] leading-relaxed text-secondary md:text-lg" style={stagger(2)}>
-          Send $1 to $25 of Apple, Bitcoin, Solana or Ethereum as a link. Your friend opens it and it&rsquo;s theirs: their
-          own wallet, a real on-chain purchase. No app to install, no seed phrase.
+          Send $1 to $25 of Apple, NVIDIA, Tesla, Bitcoin and 12 more as a link. Your friend opens it and it&rsquo;s
+          theirs: their own wallet, a real on-chain purchase. No app to install, no seed phrase.
         </p>
         <div className="gs-in flex flex-wrap gap-3" style={stagger(3)}>
           <TryNow />
@@ -151,7 +157,7 @@ const STEPS = [
   {
     n: "01",
     title: "Pick a gift",
-    body: "$1, $5, $10 or $25 of Apple, Bitcoin, Solana or Ethereum. Add their name and a note.",
+    body: "$1, $5, $10 or $25 of any of 16 stocks and cryptos, with live prices. Add their name and a note.",
     detail: "Your USDC is set aside, not sent.",
   },
   {
@@ -325,7 +331,10 @@ function Footer() {
             advice.
           </p>
         </div>
-        <nav aria-label="Footer" className="flex gap-1 text-sm font-medium text-secondary">
+        <nav aria-label="Footer" className="flex flex-wrap gap-1 text-sm font-medium text-secondary">
+          <Link href="/markets" className="flex min-h-11 items-center px-3 hover:text-ink">
+            Markets
+          </Link>
           <Link href="/demo" className="flex min-h-11 items-center px-3 hover:text-ink">
             Demo
           </Link>

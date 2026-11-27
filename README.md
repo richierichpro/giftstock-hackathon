@@ -26,7 +26,7 @@ Sender                                   Friend
 ------                                   ------
 1. Signs in, gets a Gateway user + wallet
 2. Adds USDC on Base ("Add money")
-3. Picks Apple / Bitcoin / Solana / Ethereum,
+3. Picks one of 16 stocks and cryptos,
    $1 / $5 / $10 / $25, a name and a note
    -> gift link /g/<code>. Money is RESERVED,
       nothing moves yet.
@@ -76,6 +76,7 @@ Sender                                   Friend
 | Transfer USDC sender -> friend | `POST /v1/gateway/transfers`, `/transfers/{id}/execute`, `GET /transfers/{id}` |
 | Market buy / sell | `POST /v1/gateway/orders`, `/orders/{id}/execute`, `GET /orders/{id}` |
 | Proof page | `GET /v1/gateway/organizations/{org}/transactions` |
+| Markets: price, 24h change, charts (public Market Data API) | `GET /v1/defi/market/prices`, `/v1/defi/market/prices/history` |
 | Test money (UAT only) | `POST /v1/gateway/paper/deposits` |
 
 Full notes, including what we found in live tests: [docs/integration-plan.md](docs/integration-plan.md).

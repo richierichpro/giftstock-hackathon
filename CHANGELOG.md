@@ -2,7 +2,15 @@
 
 All work below was done during the True Markets "Call for Builders" hackathon, unless marked as pre-existing.
 
-## Phase 8: landing page, demo mode, polish (2026-11-27)
+## Phase 8: landing page, demo mode, markets, polish (2026-11-27)
+
+- **16 giftable assets:** every tokenized stock True Markets lists on Base (each checked with a
+  live quote), including the private-company tokens SpaceX and Anthropic, plus Bitcoin, Solana and
+  Ethereum.
+- **Markets tab** (`/markets`, public): live price, 24h change and a 7-day sparkline for each, and
+  an asset page with a 1D/7D/1M chart and Gift / Buy buttons. Data from True Markets' public Market
+  Data API, cached briefly; the history endpoint times out under many parallel calls, so we run at
+  most three at a time.
 
 - **Landing page** for signed-out visitors: hero with the live claim screen in a phone, how it
   works, measured facts ($1 minimum, 0.2% fee, $0 network fees) with a link to `/proof`, what the
