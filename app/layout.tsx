@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 
 import { DesktopQr } from "@/app/_components/client";
-import { isTestMoney } from "@/lib/config";
+import { appUrl, isTestMoney } from "@/lib/config";
 
 import "./globals.css";
 
@@ -19,6 +19,8 @@ const sans = Inter({
 });
 
 export const metadata: Metadata = {
+  // Link previews (WhatsApp etc.) need absolute image URLs.
+  metadataBase: new URL(appUrl()),
   title: { default: "GiftStock", template: "%s · GiftStock" },
   description: "Gift $1 to $25 of a stock or crypto with a link. Your friend gets a real wallet, no app needed.",
   applicationName: "GiftStock",
