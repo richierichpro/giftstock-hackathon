@@ -44,3 +44,18 @@ export function formatQty(qty: string | number): string {
   const digits = n >= 1 ? 4 : Math.min(10, 2 - Math.floor(Math.log10(n)) + 3);
   return n.toFixed(digits).replace(/\.?0+$/, "");
 }
+
+/** A market price: $359.90, $61,149.37, or 4 significant digits under $1 ($0.04213). */
+export function formatPrice(usd: number): string {
+  if (usd >= 1) {
+    return usd.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  return `$${usd.toPrecision(4)}`;
+}
+
+/** A change in percent with its sign: +0.77%, −1.20% (a real minus sign), 0.00%. */
+export function formatPct(pct: number): string {
+  const abs = Math.abs(pct).toFixed(2);
+  if (abs === "0.00") return "0.00%";
+  return `${pct > 0 ? "+" : "−"}${abs}%`;
+}

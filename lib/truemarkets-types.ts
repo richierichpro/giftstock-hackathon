@@ -300,6 +300,22 @@ export interface PaperDepositResponse {
   wallet_balance: string;
 }
 
+/** Market Data API: GET /v1/defi/market/prices (latest OHLC over 30s, 1h, 4h, 24h). Public. */
+export interface PriceSummary {
+  asset_id: string;
+  symbol: string;
+  candles: { interval: string; openPrice: string; closePrice: string; highPrice: string; lowPrice: string }[];
+}
+
+/** Market Data API: GET /v1/defi/market/prices/history (one price per step, oldest first). Public. */
+export interface PriceHistory {
+  asset_id: string;
+  symbol: string;
+  window: string;
+  resolution: string;
+  points: { t: string; price: string }[];
+}
+
 /** Everything GiftStock calls on True Markets. */
 export interface TrueMarketsClient {
   readonly mode: "live";
@@ -319,6 +335,9 @@ export interface TrueMarketsClient {
     params: { assetId: string; qty: string; to: string },
   ): Promise<TransferDetail>;
   getTransfer(userId: string, transferId: string): Promise<TransferDetail>;
+  /** Public market data, keyed by the catalog's economic_asset_id. Read-only, no token. */
+  getPriceSummary(economicAssetId: string): Promise<PriceSummary>;
+  getPriceHistory(economicAssetId: string, window: string, resolution: string): Promise<PriceHistory>;
   /** UAT only: add pretend USDC to a user's wallet. Refused (never sent) against production. */
   paperDeposit(userId: string, params: { assetId: string; amount: string }): Promise<PaperDepositResponse>;
   placeOrder(userId: string, params: MarketOrderParams): Promise<CreateOrderResponse>;

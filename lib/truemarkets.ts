@@ -27,6 +27,8 @@ import {
   type OrganizationUser,
   type Page,
   type PaperDepositResponse,
+  type PriceHistory,
+  type PriceSummary,
   type PortfolioResponse,
   type QuoteResponse,
   type RestrictionRule,
@@ -524,6 +526,22 @@ export function createLiveClient(): TrueMarketsClient {
     },
 
     getTransfer,
+
+    // Market data is public and read-only. No retries: a missing price or chart is better than a
+    // page that waits.
+    async getPriceSummary(economicAssetId): Promise<PriceSummary> {
+      return request<PriceSummary>("GET", "/v1/defi/market/prices", {
+        query: { asset_id: economicAssetId },
+        retry: "none",
+      });
+    },
+
+    async getPriceHistory(economicAssetId, window, resolution): Promise<PriceHistory> {
+      return request<PriceHistory>("GET", "/v1/defi/market/prices/history", {
+        query: { asset_id: economicAssetId, window, resolution },
+        retry: "none",
+      });
+    },
 
     async paperDeposit(userId, params): Promise<PaperDepositResponse> {
       // Belt and braces: production answers 404 anyway, but we never even ask it.
