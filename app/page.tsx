@@ -4,7 +4,7 @@ import Link from "next/link";
 import { SenderGiftRow } from "@/app/_components/gift-row";
 import { AccountButton, BottomNav } from "@/app/_components/nav";
 import { CountUp } from "@/app/_components/client";
-import { AssetBadge, ButtonLink, Logo, Screen, stagger } from "@/app/_components/ui";
+import { AssetBadge, ButtonLink, Logo, RibbonBow, Screen, stagger } from "@/app/_components/ui";
 import { firstName, getProfile, getSessionUser, type SessionUser } from "@/lib/auth";
 import { GIFT_ASSETS, kindLabel } from "@/lib/gift-assets";
 import { formatUsd } from "@/lib/money";
@@ -180,14 +180,14 @@ function HeroGift() {
   const floaters = [
     { a: GIFT_ASSETS[0], className: "top-5 left-6" },
     { a: GIFT_ASSETS[1], className: "top-[104px] left-[18%]" },
-    { a: GIFT_ASSETS[2], className: "top-4 right-[30%]" },
-    { a: GIFT_ASSETS[3], className: "bottom-5 right-5" },
+    { a: GIFT_ASSETS[2], className: "top-4 right-[46%]" },
+    { a: GIFT_ASSETS[3], className: "bottom-5 left-[48%]" },
   ];
   return (
     <div aria-hidden="true" className="gs-pop relative mx-5 mt-7 h-[170px] overflow-hidden rounded-3xl bg-marigold" style={stagger(2)}>
       <div className="gs-draw-y absolute top-0 bottom-0 right-[72px] w-[22px] bg-ink" />
       <div className="gs-draw-x absolute top-[58px] right-0 left-0 h-[22px] bg-ink" />
-      <div className="gs-pop absolute top-[51px] right-[65px] h-9 w-9 rounded-xl border-4 border-marigold bg-ink" style={stagger(11)} />
+      <RibbonBow top={58} right={72} thickness={22} />
       {floaters.map(({ a, className }, i) => (
         <div key={a.key} className={`absolute ${className}`}>
           <div className="gs-pop" style={stagger(5 + i)}>

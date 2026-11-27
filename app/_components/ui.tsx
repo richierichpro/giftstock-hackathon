@@ -146,3 +146,39 @@ export function Confetti({ count = 30 }: { count?: number }) {
     </div>
   );
 }
+
+/**
+ * A bow where the two ink ribbons cross: two teardrop loops with folds, notched tails and a knot,
+ * drawn as one flat SVG in the brand colors. `top` / `right` are the horizontal ribbon's top and the
+ * vertical ribbon's right offset (px) inside a relative card. It pops on after the ribbons draw.
+ */
+export function RibbonBow({ top, right, thickness, delay = 11 }: { top: number; right: number; thickness: number; delay?: number }) {
+  const width = Math.round(thickness * 5.4);
+  const height = Math.round((width * 90) / 120);
+  return (
+    // A zero-size point at the crossing, so the pop scales out from the knot.
+    <div aria-hidden="true" className="absolute" style={{ top: top + thickness / 2, right: right + thickness / 2, width: 0, height: 0 }}>
+      <div className="gs-pop absolute top-0 left-0 h-0 w-0" style={stagger(delay)}>
+        <svg
+          viewBox="0 0 120 90"
+          width={width}
+          height={height}
+          className="absolute"
+          style={{ left: -width / 2, top: -(height * 45) / 90, overflow: "visible" }}
+        >
+          {/* Tails, with a V cut at the ends */}
+          <path d="M55 46 L64 51 L43 88 L39 78 L28 83 Z" fill="var(--color-ink)" />
+          <path d="M65 46 L56 51 L77 88 L81 78 L92 83 Z" fill="var(--color-ink)" />
+          {/* Loops */}
+          <path d="M60 45 C 48 18, 6 6, 8 30 C 10 50, 40 54, 60 45 Z" fill="var(--color-ink)" />
+          <path d="M60 45 C 72 18, 114 6, 112 30 C 110 50, 80 54, 60 45 Z" fill="var(--color-ink)" />
+          {/* The fold inside each loop */}
+          <path d="M53 41 C 44 25, 19 17, 19 31 C 19 42, 38 46, 53 41 Z" fill="var(--color-marigold)" />
+          <path d="M67 41 C 76 25, 101 17, 101 31 C 101 42, 82 46, 67 41 Z" fill="var(--color-marigold)" />
+          {/* Knot */}
+          <rect x="51" y="35" width="18" height="19" rx="6" fill="var(--color-ink)" stroke="var(--color-marigold)" strokeWidth="3" />
+        </svg>
+      </div>
+    </div>
+  );
+}

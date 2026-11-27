@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { CopyButton, SubmitButton } from "@/app/_components/client";
 import { TopBar } from "@/app/_components/nav";
 import { ProofLinks } from "@/app/_components/proof-links";
-import { ButtonLink, Rows, Screen, stagger } from "@/app/_components/ui";
+import { ButtonLink, RibbonBow, Rows, Screen, stagger } from "@/app/_components/ui";
 import { cancelGiftAction } from "@/app/gift/actions";
 import { requireUser } from "@/lib/auth";
 import { appUrl } from "@/lib/config";
@@ -47,7 +47,7 @@ export default async function SharePage(props: PageProps<"/gift/[id]/share">) {
       <div className="gs-pop relative mx-5 mt-[22px] h-[250px] overflow-hidden rounded-3xl bg-marigold" style={stagger(1)}>
         <div aria-hidden="true" className="gs-draw-y absolute top-0 bottom-0 right-[72px] w-[26px] bg-ink" />
         <div aria-hidden="true" className="gs-draw-x absolute top-16 right-0 left-0 h-[26px] bg-ink" />
-        <div aria-hidden="true" className="gs-pop absolute top-[57px] right-[65px] h-10 w-10 rounded-xl border-4 border-marigold bg-ink" style={stagger(11)} />
+        <RibbonBow top={64} right={72} thickness={26} />
         <div className="gs-in absolute bottom-5 left-5 flex w-[200px] flex-col gap-1 rounded-2xl bg-card p-4" style={stagger(8)}>
           <span className="text-[13px] text-muted">For {name}</span>
           <span className="font-display text-[26px] leading-tight font-bold tracking-[-0.02em]">
