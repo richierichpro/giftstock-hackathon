@@ -2,6 +2,19 @@
 
 All work below was done during the True Markets "Call for Builders" hackathon, unless marked as pre-existing.
 
+## Phase 7: True Markets test environment (2026-11-27)
+
+- **UAT support:** pointing `TM_API_BASE` at `api.uat.truemarkets.co` runs the whole app on True
+  Markets' pretend money. Every screen shows a "Test mode" strip, `/proof` and `/api/health` say so,
+  and Add money gets an "Add $50 of test USDC" button (`POST /paper/deposits`, `allocate: false`).
+  The client refuses that call outside UAT without touching the network.
+- **Transfers with nothing to sign:** the docs say UAT settles orders at create with no payloads;
+  transfers may do the same, so the client now reads a payload-less transfer back instead of
+  calling execute (orders already handled this).
+- Checked live: a $1 paper deposit on UAT answered `200`; the gift assets (USDC, AAPLC, CBBTC, SOL,
+  ETH) all exist in the UAT catalog. The UAT key from app.uat.truemarkets.co is a personal key, so
+  we've asked True Markets for a UAT organization key.
+
 ## Phase 6: real money only, proof links, motion (2026-11-26)
 
 - **Practice mode removed.** No fake True Markets client, in-memory store or practice accounts:

@@ -71,6 +71,7 @@ Sender                                   Friend
 | Transfer USDC sender -> friend | `POST /v1/gateway/transfers`, `/transfers/{id}/execute`, `GET /transfers/{id}` |
 | Market buy / sell | `POST /v1/gateway/orders`, `/orders/{id}/execute`, `GET /orders/{id}` |
 | Proof page | `GET /v1/gateway/organizations/{org}/transactions` |
+| Test money (UAT only) | `POST /v1/gateway/paper/deposits` |
 
 Full notes, including what we found in live tests: [docs/integration-plan.md](docs/integration-plan.md).
 
@@ -93,14 +94,22 @@ Full notes, including what we found in live tests: [docs/integration-plan.md](do
   The API key and signer key are read from environment variables, never sent to the browser and
   never committed. Supabase row-level security is on for every table; the browser can only read its
   own rows.
-- **No fake mode.** Every screen shows real balances and every gift is a real on-chain trade.
+- **No fake mode.** Every screen shows real balances and every gift is a real on-chain trade. True
+  Markets' own test environment (UAT) can be used instead, and then every screen says "Test mode".
 - **Gift links can't be guessed:** 10 random characters (about 8 x 10^14 options).
 - **Server region:** functions run in Mumbai (`bom1`), because True Markets decides what may be traded
   from the server's IP. Stocks are allowed from India.
 
 ## Run it locally
 
-It always talks to the real True Markets API and a real Supabase project (see Deploy for both).
+It always talks to a real True Markets API and a real Supabase project (see Deploy for both).
+
+**Test mode (no real money):** set `TM_API_BASE=https://api.uat.truemarkets.co` and use an
+organization key from True Markets' UAT environment. UAT is True Markets' own sandbox with pretend
+money; the app shows a "Test mode" strip on every screen, and Add money gets an "Add test money"
+button (`POST /v1/gateway/paper/deposits`, which production doesn't serve, and which our client
+refuses to call outside UAT). In UAT, orders settle at once with nothing to sign (transfers may too),
+and the client handles that. The live demo runs on production.
 
 ```bash
 npm install
