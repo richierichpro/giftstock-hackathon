@@ -1,3 +1,4 @@
+import { BatteryFull, Signal, Wifi } from "lucide-react";
 import Link from "next/link";
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 
@@ -53,17 +54,69 @@ export function stagger(i: number): CSSProperties {
   return { "--i": i } as CSSProperties;
 }
 
-/** The 440px column every app screen lives in (full width on phones), with the desktop QR beside it. */
+/**
+ * Every app screen. On a phone it is simply the whole screen. On a laptop it is drawn as a phone:
+ * an ink body with side buttons, a status bar with the Dynamic Island, a home indicator, and the
+ * app scrolling inside it (so the bottom nav stays pinned to the phone's bottom edge), with the
+ * "scan to open on your phone" QR beside it.
+ */
 export function Screen({ children, dark = false, className = "" }: { children: ReactNode; dark?: boolean; className?: string }) {
   return (
-    <div
-      className={`mx-auto flex min-h-dvh w-full max-w-[440px] flex-col ${
-        dark ? "on-dark bg-ink text-dark-text" : "bg-page text-ink"
-      } lg:min-h-[calc(100dvh-48px)] lg:my-6 lg:rounded-[28px] lg:border lg:border-card-border lg:overflow-clip ${className}`}
-    >
-      {children}
+    <div className="lg:flex lg:min-h-dvh lg:items-center lg:justify-center lg:py-6">
+      <div className="lg:relative lg:rounded-[58px] lg:bg-ink lg:p-[12px] lg:shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_24px_48px_-24px_rgba(18,18,18,0.35)]">
+        <PhoneButtons />
+        <div
+          className={`mx-auto flex min-h-dvh w-full max-w-[440px] flex-col ${
+            dark ? "on-dark bg-ink text-dark-text" : "bg-page text-ink"
+          } lg:h-[min(844px,calc(100dvh-72px))] lg:min-h-0 lg:w-[390px] lg:overflow-y-auto lg:rounded-[46px] lg:[scrollbar-width:none] lg:[&::-webkit-scrollbar]:hidden ${
+            dark ? "lg:ring-1 lg:ring-dark-border" : ""
+          } ${className}`}
+        >
+          <StatusBar dark={dark} />
+          {children}
+        </div>
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute bottom-[20px] left-1/2 hidden h-[5px] w-[134px] -translate-x-1/2 rounded-full lg:block ${
+            dark ? "bg-dark-text/70" : "bg-ink/80"
+          }`}
+        />
+      </div>
       <DesktopQr />
     </div>
+  );
+}
+
+/** Laptop only: the phone's status bar (time, signal, wifi, battery) and Dynamic Island. Decorative. */
+function StatusBar({ dark }: { dark: boolean }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`sticky top-0 z-20 hidden h-[50px] flex-none items-center justify-between px-8 pt-1 lg:flex ${
+        dark ? "bg-ink text-dark-text" : "bg-page text-ink"
+      }`}
+    >
+      <span className="w-[54px] text-[15px] font-semibold tabular-nums">9:41</span>
+      <span className="absolute top-[11px] left-1/2 h-[30px] w-[104px] -translate-x-1/2 rounded-full bg-[#050505]" />
+      <span className="flex w-[54px] items-center justify-end gap-1">
+        <Signal size={15} strokeWidth={2.6} />
+        <Wifi size={15} strokeWidth={2.6} />
+        <BatteryFull size={20} strokeWidth={2} />
+      </span>
+    </div>
+  );
+}
+
+/** Laptop only: volume and power buttons on the phone's sides. Decorative. */
+function PhoneButtons() {
+  const button = "absolute hidden w-[4px] rounded-sm bg-ink lg:block";
+  return (
+    <>
+      <span aria-hidden="true" className={`${button} top-[150px] -left-[3px] h-[34px]`} />
+      <span aria-hidden="true" className={`${button} top-[205px] -left-[3px] h-[58px]`} />
+      <span aria-hidden="true" className={`${button} top-[275px] -left-[3px] h-[58px]`} />
+      <span aria-hidden="true" className={`${button} top-[230px] -right-[3px] h-[90px]`} />
+    </>
   );
 }
 
