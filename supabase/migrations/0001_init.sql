@@ -114,3 +114,12 @@ $$;
 -- Only the server (service role) may call it.
 revoke execute on function public.create_gift from public, anon, authenticated;
 grant execute on function public.create_gift to service_role;
+
+-- Data API access, granted explicitly, so Supabase's "grant API access to new tables
+-- automatically" can stay off. Whatever that setting was, this leaves exactly:
+-- the server (service role) reads and writes; signed-in users may only read, and row-level
+-- security limits that to their own rows; signed-out visitors get nothing.
+revoke all on public.profiles, public.gifts, public.reservations from anon, authenticated;
+grant select, insert, update, delete on public.profiles, public.gifts to service_role;
+grant select on public.reservations to service_role;
+grant select on public.profiles, public.gifts to authenticated;
