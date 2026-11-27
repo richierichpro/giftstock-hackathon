@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { TopBar } from "@/app/_components/nav";
-import { ChangePill, PriceChart } from "@/app/_components/price-chart";
+import { InteractiveChart } from "@/app/_components/interactive-chart";
+import { ChangePill } from "@/app/_components/price-chart";
 import { AssetBadge, ButtonLink, Notice, Row, Rows, Screen, stagger } from "@/app/_components/ui";
 import { chainLabel, findGiftAsset, longKindLabel, type GiftAsset } from "@/lib/gift-assets";
 import { CHART_RANGES, isChartRange, marketQuote, priceSeries, type ChartRange } from "@/lib/market";
@@ -40,18 +41,11 @@ export default async function AssetPage(props: PageProps<"/markets/[key]">) {
         </div>
       </section>
 
-      <section className="gs-in flex flex-col gap-1.5 px-5 pt-5" style={stagger(1)}>
-        <span className="font-display text-[44px] leading-none font-bold tracking-[-0.035em] tabular-nums">
-          {quote.price ? formatPrice(quote.price) : "—"}
-        </span>
-        <span className="flex items-center gap-2 text-[13px] text-muted">
-          <ChangePill pct={quote.change24hPct}>{quote.change24hPct != null ? formatPct(quote.change24hPct) : ""}</ChangePill>
-          {quote.price ? "past 24 hours" : "Price unavailable right now"}
-        </span>
-      </section>
-
-      <section className="gs-in flex flex-col gap-3 px-5 pt-5" style={stagger(2)}>
-        <nav aria-label="Chart range" className="flex gap-1.5">
+      <section className="gs-in flex flex-col gap-4 px-5 pt-5" style={stagger(1)}>
+        <Suspense key={range} fallback={<ChartLoading price={quote.price} />}>
+          <Chart asset={asset} range={range} currentPrice={quote.price} />
+        </Suspense>
+        <nav aria-label="Chart range" className="grid grid-cols-3 gap-1 rounded-full border border-card-border bg-card p-1">
           {(Object.keys(CHART_RANGES) as ChartRange[]).map((r) => (
             <Link
               key={r}
@@ -59,23 +53,21 @@ export default async function AssetPage(props: PageProps<"/markets/[key]">) {
               replace
               scroll={false}
               aria-current={r === range ? "page" : undefined}
-              className={`gs-press flex h-9 min-w-12 items-center justify-center rounded-full px-3.5 text-[13px] font-semibold ${
-                r === range ? "bg-ink text-white" : "border border-input-border bg-card text-ink"
+              className={`gs-press flex h-9 items-center justify-center rounded-full text-[13px] font-semibold ${
+                r === range ? "bg-ink text-white" : "text-secondary hover:text-ink"
               }`}
             >
               {CHART_RANGES[r].label}
             </Link>
           ))}
         </nav>
-        <div className="rounded-[18px] border border-card-border bg-card px-4 py-3">
-          <Suspense key={range} fallback={<div className="h-[218px] rounded-xl bg-page motion-safe:animate-pulse" />}>
-            <Chart asset={asset} range={range} />
-          </Suspense>
-        </div>
       </section>
 
-      <div className="gs-in mx-5 mt-4" style={stagger(3)}>
+      <div className="gs-in mx-5 mt-5" style={stagger(3)}>
         <Rows>
+          <Row label="24h change">
+            <ChangePill pct={quote.change24hPct}>{quote.change24hPct != null ? formatPct(quote.change24hPct) : ""}</ChangePill>
+          </Row>
           <Row label="24h high">{quote.high24h ? formatPrice(quote.high24h) : "—"}</Row>
           <Row label="24h low">{quote.low24h ? formatPrice(quote.low24h) : "—"}</Row>
           <Row label="On True Markets">{`${asset.symbol} on ${chainLabel(asset.chain)}`}</Row>
@@ -108,14 +100,38 @@ export default async function AssetPage(props: PageProps<"/markets/[key]">) {
   );
 }
 
-async function Chart({ asset, range }: { asset: GiftAsset; range: ChartRange }) {
+async function Chart({ asset, range, currentPrice }: { asset: GiftAsset; range: ChartRange; currentPrice: number | null }) {
   const points = await priceSeries(asset, range);
   if (!points) {
     return (
-      <p className="m-0 flex h-[218px] items-center justify-center text-center text-sm text-muted">
-        True Markets doesn&rsquo;t have enough price history for this range yet.
-      </p>
+      <>
+        <BigPrice price={currentPrice} />
+        <p className="m-0 flex h-[232px] items-center justify-center rounded-[18px] border border-dashed border-card-border px-6 text-center text-sm text-muted">
+          True Markets doesn&rsquo;t have enough price history for this range yet. Try another range.
+        </p>
+      </>
     );
   }
-  return <PriceChart points={points} label={`${asset.name}, ${CHART_RANGES[range].label}`} />;
+  return <InteractiveChart points={points} range={range} currentPrice={currentPrice} name={asset.name} />;
+}
+
+function BigPrice({ price }: { price: number | null }) {
+  return (
+    <span className="font-display text-[44px] leading-none font-bold tracking-[-0.035em] tabular-nums">
+      {price ? formatPrice(price) : "—"}
+    </span>
+  );
+}
+
+/** While the chart loads: the live price at once, and a calm placeholder where the chart goes. */
+function ChartLoading({ price }: { price: number | null }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1">
+        <BigPrice price={price} />
+        <span className="h-[19px] w-40 rounded bg-card-border motion-safe:animate-pulse" />
+      </div>
+      <div className="h-[232px] rounded-[18px] bg-card-border/50 motion-safe:animate-pulse" />
+    </div>
+  );
 }
