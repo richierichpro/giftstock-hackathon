@@ -1,9 +1,10 @@
-import { ArrowLeft, ChartLine, Gift, House, X } from "lucide-react";
+import { ArrowLeft, ChartCandlestick, ChartLine, Gift, House, X } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 const tabs = [
   { key: "home", href: "/", label: "Home", Icon: House },
+  { key: "markets", href: "/markets", label: "Markets", Icon: ChartCandlestick },
   { key: "send", href: "/gift/new", label: "Send", Icon: Gift },
   { key: "portfolio", href: "/portfolio", label: "Portfolio", Icon: ChartLine },
 ] as const;
@@ -12,7 +13,7 @@ export function BottomNav({ active }: { active: (typeof tabs)[number]["key"] }) 
   return (
     <nav
       aria-label="Main"
-      className="sticky bottom-0 mt-auto grid grid-cols-3 border-t border-card-border bg-card px-3 pt-2 pb-[max(26px,env(safe-area-inset-bottom))]"
+      className="sticky bottom-0 mt-auto grid grid-cols-4 border-t border-card-border bg-card px-3 pt-2 pb-[max(26px,env(safe-area-inset-bottom))]"
     >
       {tabs.map(({ key, href, label, Icon }) => {
         const current = key === active;

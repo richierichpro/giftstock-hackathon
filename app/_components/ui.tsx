@@ -40,7 +40,8 @@ export function AssetBadge({
       className={`flex flex-none items-center justify-center rounded-full font-semibold tracking-[0.02em] ${
         assetClass === "stock" ? "bg-ink text-white" : "bg-marigold text-ink"
       }`}
-      style={{ width: size, height: size, fontSize: size >= 56 ? 13 : 11 }}
+      // Five-letter tickers (GOOGL) get slightly smaller text so they stay inside the circle.
+      style={{ width: size, height: size, fontSize: (size >= 56 ? 13 : 11) - (ticker.length >= 5 ? 2 : 0) }}
     >
       {ticker}
     </span>

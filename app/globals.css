@@ -15,6 +15,9 @@
   --color-muted: #64635e;
   --color-success: #1e6b3e;
   --color-success-bg: #e2f2e8;
+  /* Falling prices (Markets). Not in the original design, which had no prices. */
+  --color-down: #b3261e;
+  --color-down-bg: #fbe9e7;
   --color-pending: #e0a100;
   --color-on-marigold: #3b3108;
   --color-dark-text: #f4f4f1;
