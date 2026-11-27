@@ -59,7 +59,7 @@ export function Screen({ children, dark = false, className = "" }: { children: R
     <div
       className={`mx-auto flex min-h-dvh w-full max-w-[440px] flex-col ${
         dark ? "on-dark bg-ink text-dark-text" : "bg-page text-ink"
-      } lg:min-h-[calc(100dvh-48px)] lg:my-6 lg:rounded-[28px] lg:border lg:border-card-border lg:overflow-hidden ${className}`}
+      } lg:min-h-[calc(100dvh-48px)] lg:my-6 lg:rounded-[28px] lg:border lg:border-card-border lg:overflow-clip ${className}`}
     >
       {children}
       <DesktopQr />
