@@ -11,6 +11,16 @@ export async function proxy(request: NextRequest) {
   const env = supabasePublicEnv();
   if (!env) return NextResponse.next();
 
+  // If Supabase can't use our callback address (e.g. a redirect URL not allowed yet), it sends the
+  // one-time sign-in code to the Site URL instead. Finish the sign-in rather than dropping it.
+  const code = request.nextUrl.searchParams.get("code");
+  if (code && request.nextUrl.pathname === "/") {
+    const callback = new URL("/auth/callback", request.nextUrl);
+    callback.searchParams.set("code", code);
+    callback.searchParams.set("next", "/");
+    return NextResponse.redirect(callback);
+  }
+
   let response = NextResponse.next({ request });
   const supabase = createServerClient(env.url, env.key, {
     cookies: {
