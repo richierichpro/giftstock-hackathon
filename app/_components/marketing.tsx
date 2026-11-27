@@ -341,6 +341,9 @@ function Footer() {
           <Link href="/proof" className="flex min-h-11 items-center px-3 hover:text-ink">
             Proof
           </Link>
+          <Link href="/privacy" className="flex min-h-11 items-center px-3 hover:text-ink">
+            Privacy
+          </Link>
           <Link href="/signin" className="flex min-h-11 items-center px-3 hover:text-ink">
             Sign in
           </Link>
