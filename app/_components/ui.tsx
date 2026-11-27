@@ -5,7 +5,7 @@ import type { GiftAsset } from "@/lib/gift-assets";
 
 import { LogoSvg } from "./logo-art";
 
-/** The GiftStock mark: a gift tile with a bow (see logo-art.tsx). */
+/** The GiftStock mark: a gift tile with its ribbon cross off to one side (see logo-art.tsx). */
 export function LogoMark({ size = 26 }: { size?: number }) {
   return (
     <span aria-hidden="true" className="block flex-none" style={{ width: size, height: size }}>
