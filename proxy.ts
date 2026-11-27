@@ -34,7 +34,8 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  await supabase.auth.getUser();
+  // Refreshes an expiring session and verifies it locally (no Supabase round trip per request).
+  await supabase.auth.getClaims();
   return response;
 }
 

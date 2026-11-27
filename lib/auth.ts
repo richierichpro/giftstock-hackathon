@@ -25,13 +25,15 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   await connection();
   if (!isSupabaseConfigured()) return null;
   const supabase = await createSessionClient();
-  // getUser() checks the token with Supabase, so a forged cookie can't pass.
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) return null;
-  const meta = data.user.user_metadata ?? {};
-  const email = data.user.email ?? null;
+  // getClaims() verifies the session token's signature against the project's public signing key
+  // (ES256), so a forged cookie can't pass, without a round trip to Supabase on every page.
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (error || !claims?.sub) return null;
+  const meta = (claims.user_metadata ?? {}) as Record<string, unknown>;
+  const email = typeof claims.email === "string" && claims.email ? claims.email : null;
   const name = String(meta.full_name || meta.name || email?.split("@")[0] || "Friend").trim().slice(0, 60);
-  return { id: data.user.id, email, name };
+  return { id: claims.sub, email, name };
 });
 
 /** The signed-in person, or a redirect to sign in that comes back to `next`. */
