@@ -23,7 +23,8 @@ create table public.gifts (
   sender_name text not null,
   recipient_name text not null check (char_length(recipient_name) between 1 and 40),
   note text not null default '' check (char_length(note) <= 140),
-  asset_key text not null check (asset_key in ('apple', 'bitcoin', 'solana', 'ethereum')),
+  -- Which asset (lib/gift-assets.ts); the server only accepts keys from that list.
+  asset_key text not null check (asset_key ~ '^[a-z]{2,24}$'),
   amount_cents integer not null check (amount_cents between 100 and 2500),
   hold_cents integer not null check (hold_cents >= amount_cents),   -- amount + fee buffer
   status text not null default 'pending'

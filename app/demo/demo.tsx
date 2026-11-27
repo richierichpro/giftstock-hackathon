@@ -7,7 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { CountUp } from "@/app/_components/client";
 import { AssetBadge, buttonClass, Confetti, Logo, LogoMark, RibbonBow, Row, Rows, stagger } from "@/app/_components/ui";
 import { GiftBox } from "@/app/g/[code]/gift-box";
-import { chainLabel, GIFT_AMOUNTS, GIFT_ASSETS, kindLabel, type GiftAsset } from "@/lib/gift-assets";
+import { chainLabel, FEATURED_ASSETS, GIFT_AMOUNTS, kindLabel, type GiftAsset } from "@/lib/gift-assets";
 import { feeBufferCents, formatUsd, formatUsdShort } from "@/lib/money";
 
 /*
@@ -58,7 +58,7 @@ export function DemoExperience() {
   const [opening, setOpening] = useState(false);
   const [moved, setMoved] = useState(0); // unwrapping progress: 0 moving, 1 buying, 2 done
 
-  const asset = GIFT_ASSETS.find((a) => a.key === assetKey) ?? GIFT_ASSETS[0];
+  const asset = FEATURED_ASSETS.find((a) => a.key === assetKey) ?? FEATURED_ASSETS[0];
   const gift = { asset, amountCents: amount * 100, to: to.trim() || "Maya", from: from.trim() || "Aarav", note: note.trim() };
 
   // "Open my gift": the lid flies off for a moment, then unwrapping.
@@ -252,7 +252,7 @@ function PickScreen(props: {
       </div>
 
       <div className="gs-in grid grid-cols-2 gap-2 px-5 pt-4" role="radiogroup" aria-label="What to gift">
-        {GIFT_ASSETS.map((a) => {
+        {FEATURED_ASSETS.map((a) => {
           const selected = a.key === props.assetKey;
           return (
             <button

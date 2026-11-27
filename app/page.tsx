@@ -7,7 +7,7 @@ import { AccountButton, BottomNav } from "@/app/_components/nav";
 import { CountUp } from "@/app/_components/client";
 import { AssetBadge, Logo, Screen, stagger } from "@/app/_components/ui";
 import { firstName, getProfile, getSessionUser, type SessionUser } from "@/lib/auth";
-import { GIFT_ASSETS, kindLabel } from "@/lib/gift-assets";
+import { FEATURED_ASSETS, GIFT_ASSETS, kindLabel } from "@/lib/gift-assets";
 import { formatUsd } from "@/lib/money";
 import { getStore } from "@/lib/store";
 import { senderBalance, type SenderBalance } from "@/lib/wallet";
@@ -48,7 +48,7 @@ async function SenderHome({ user }: { user: SessionUser }) {
           Pick a gift
         </h2>
         <div className="grid grid-cols-2 gap-2.5">
-          {GIFT_ASSETS.map((a, i) => (
+          {FEATURED_ASSETS.map((a, i) => (
             <Link
               key={a.key}
               href={`/gift/new?asset=${a.key}`}
@@ -63,6 +63,13 @@ async function SenderHome({ user }: { user: SessionUser }) {
             </Link>
           ))}
         </div>
+        <Link
+          href="/markets"
+          className="gs-in flex min-h-11 items-center justify-center gap-1.5 text-sm font-semibold underline underline-offset-[3px]"
+          style={stagger(7)}
+        >
+          See all {GIFT_ASSETS.length}, with live prices
+        </Link>
       </section>
 
       <section className="gs-in flex flex-col gap-2.5 px-5 pt-[22px] pb-6" style={stagger(7)}>

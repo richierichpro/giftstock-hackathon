@@ -5,7 +5,7 @@ import { SubmitButton } from "@/app/_components/client";
 import { BottomNav, TopBar } from "@/app/_components/nav";
 import { AssetBadge, buttonClass, Notice, Screen, stagger } from "@/app/_components/ui";
 import { getProfile, requireUser } from "@/lib/auth";
-import { chainLabel, findGiftAsset, GIFT_AMOUNTS, GIFT_ASSETS } from "@/lib/gift-assets";
+import { chainLabel, FEATURED_ASSETS, findGiftAsset, GIFT_AMOUNTS, GIFT_ASSETS } from "@/lib/gift-assets";
 import { formatQty, formatUsd, toCentsFloor } from "@/lib/money";
 import { getTrueMarkets } from "@/lib/truemarkets";
 import { ensureTmUser, senderBalance } from "@/lib/wallet";
@@ -63,13 +63,15 @@ export default async function TradePage(props: PageProps<"/trade">) {
 
 async function BuyForm({ assetKey, user }: { profileId: string; assetKey?: string; user: Awaited<ReturnType<typeof requireUser>> }) {
   const asset = findGiftAsset(assetKey) ?? GIFT_ASSETS[0];
+  // The asset you came from (e.g. a Markets page) first, then the featured four.
+  const choices = [asset, ...FEATURED_ASSETS.filter((a) => a.key !== asset.key)];
   const balance = await senderBalance(await getProfile(user)).catch(() => null);
   return (
     <form action={buyAction} className="flex flex-1 flex-col">
       <section className="gs-in flex flex-col gap-2.5 px-5 pt-5" style={stagger(2)}>
         <h2 className="m-0 text-[17px] font-semibold">What to buy</h2>
         <div className="grid grid-cols-2 gap-2.5">
-          {GIFT_ASSETS.map((a) => (
+          {choices.map((a) => (
             <label key={a.key} className="flex cursor-pointer items-center gap-3 rounded-[18px] border border-card-border bg-card p-3.5 has-[:checked]:border-ink">
               <input type="radio" name="asset" value={a.key} defaultChecked={a.key === asset.key} className="sr-only" />
               <AssetBadge ticker={a.ticker} assetClass={a.assetClass} />
