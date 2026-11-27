@@ -99,7 +99,7 @@ function MarketRow({ asset, quote }: { asset: GiftAsset; quote: MarketQuote | nu
             {asset.ticker} · {kindLabel(asset)}
           </span>
         </span>
-        <span className="hidden w-[52px] flex-none min-[360px]:block">
+        <span className="hidden w-[56px] flex-none min-[360px]:block">
           <Suspense fallback={null}>
             <RowSparkline asset={asset} />
           </Suspense>
@@ -114,7 +114,8 @@ function MarketRow({ asset, quote }: { asset: GiftAsset; quote: MarketQuote | nu
 }
 
 async function RowSparkline({ asset }: { asset: GiftAsset }) {
-  const points = await priceSeries(asset, "7d");
+  // The past day, so the line agrees with the 24h change pill beside it.
+  const points = await priceSeries(asset, "1d");
   return points ? <Sparkline points={points} /> : null;
 }
 

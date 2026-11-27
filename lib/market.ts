@@ -9,12 +9,16 @@ import { getTrueMarkets } from "@/lib/truemarkets";
  * failure just means "no price" or "no chart" for that asset, never a broken page.
  */
 
-export type ChartRange = "1d" | "7d" | "1m";
+import type { PricePoint, Range } from "@/lib/chart-math";
 
+export type { PricePoint } from "@/lib/chart-math";
+export type ChartRange = Range;
+
+// About 100–170 points per chart: enough for a smooth, detailed line.
 export const CHART_RANGES: Record<ChartRange, { label: string; window: string; resolution: string }> = {
-  "1d": { label: "1D", window: "1d", resolution: "30m" },
-  "7d": { label: "7D", window: "7d", resolution: "6h" },
-  "1m": { label: "1M", window: "1M", resolution: "1d" },
+  "1d": { label: "1D", window: "1d", resolution: "15m" },
+  "7d": { label: "1W", window: "7d", resolution: "1h" },
+  "1m": { label: "1M", window: "1M", resolution: "6h" },
 };
 
 export interface MarketQuote {
@@ -25,11 +29,6 @@ export interface MarketQuote {
   change24hPct: number | null;
   high24h: number | null;
   low24h: number | null;
-}
-
-export interface PricePoint {
-  t: string;
-  price: number;
 }
 
 const PRICE_TTL_MS = 60_000;
@@ -113,7 +112,8 @@ async function withHistorySlot<T>(task: () => Promise<T>): Promise<T> {
 /** Price points for a chart, or null when True Markets has too little history (or didn't answer). */
 export function priceSeries(asset: GiftAsset, range: ChartRange): Promise<PricePoint[] | null> {
   // A failure isn't cached (cached() drops rejected promises), so the next visit tries again.
-  return cached(`series:${asset.key}:${range}`, SERIES_TTL_MS, async () => {
+  // The resolution is part of the key, so changing CHART_RANGES never serves old, coarser data.
+  return cached(`series:${asset.key}:${range}:${CHART_RANGES[range].resolution}`, SERIES_TTL_MS, async () => {
     const id = await economicId(asset);
     if (!id) return null;
     const { window, resolution } = CHART_RANGES[range];
