@@ -25,7 +25,16 @@ export default function ErrorScreen({ error, retry }: { error: unknown; retry: (
         {ref ? <p className="m-0 text-xs text-muted">Reference: {ref}</p> : null}
       </section>
       <div className="flex flex-col gap-2.5 px-5 pb-7">
-        <button type="button" onClick={() => retry()} className={buttonClass.primary}>
+        <button
+          type="button"
+          onClick={() => {
+            // A form opened before a new deploy points at code that no longer exists; only a full
+            // reload fixes that. A real reload also covers every other temporary failure.
+            if (typeof window !== "undefined") window.location.reload();
+            else retry();
+          }}
+          className={buttonClass.primary}
+        >
           Try again
         </button>
         <Link href="/" className={buttonClass.secondary}>
