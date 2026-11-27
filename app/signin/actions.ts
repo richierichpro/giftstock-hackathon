@@ -17,7 +17,9 @@ export async function signInWithGoogle(formData: FormData) {
   const supabase = await createSessionClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: callbackUrl(next) },
+    // Always show Google's account chooser, so someone with two accounts (or a shared laptop)
+    // picks the right one instead of being signed in silently as the last-used account.
+    options: { redirectTo: callbackUrl(next), queryParams: { prompt: "select_account" } },
   });
   if (error || !data.url) redirect(`/signin?error=google&next=${encodeURIComponent(next)}`);
   redirect(data.url);
