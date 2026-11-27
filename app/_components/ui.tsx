@@ -3,18 +3,13 @@ import type { ComponentProps, CSSProperties, ReactNode } from "react";
 
 import type { GiftAsset } from "@/lib/gift-assets";
 
-/** The marigold square with the ink ribbon cross. */
+import { LogoSvg } from "./logo-art";
+
+/** The GiftStock mark: a gift tile with a bow (see logo-art.tsx). */
 export function LogoMark({ size = 26 }: { size?: number }) {
-  const bar = Math.round((size * 4) / 26);
-  const offset = Math.round((size - bar) / 2);
   return (
-    <span
-      aria-hidden="true"
-      className="relative block flex-none overflow-hidden bg-marigold"
-      style={{ width: size, height: size, borderRadius: Math.round((size * 7) / 26) }}
-    >
-      <span className="absolute top-0 bg-ink" style={{ left: offset, width: bar, height: size }} />
-      <span className="absolute left-0 bg-ink" style={{ top: offset, width: size, height: bar }} />
+    <span aria-hidden="true" className="block flex-none" style={{ width: size, height: size }}>
+      <LogoSvg size={size} />
     </span>
   );
 }

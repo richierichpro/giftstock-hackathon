@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 
+import { LogoSvg } from "@/app/_components/logo-art";
 import { assetOf } from "@/lib/gift-view";
 import { formatUsdShort } from "@/lib/money";
 import { getStore } from "@/lib/store";
@@ -37,10 +38,7 @@ export default async function GiftPreviewImage({ params }: { params: Promise<{ c
       <div style={{ width: "100%", height: "100%", display: "flex", background: INK, color: "#F4F4F1", padding: 72 }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, paddingRight: 48 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-            <div style={{ display: "flex", position: "relative", width: 48, height: 48, borderRadius: 13, background: MARIGOLD, overflow: "hidden" }}>
-              <div style={{ position: "absolute", left: 20, top: 0, width: 8, height: 48, background: INK }} />
-              <div style={{ position: "absolute", left: 0, top: 20, width: 48, height: 8, background: INK }} />
-            </div>
+            <LogoSvg size={52} />
             <div style={{ fontSize: 40, fontWeight: 700 }}>GiftStock</div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
