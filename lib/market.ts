@@ -82,7 +82,7 @@ async function loadQuote(asset: GiftAsset): Promise<MarketQuote> {
 /** Live price and 24h change for one asset. A failure shows as "no price" and isn't cached. */
 export function marketQuote(asset: GiftAsset): Promise<MarketQuote> {
   return cached(`quote:${asset.key}`, PRICE_TTL_MS, () => loadQuote(asset)).catch((err: unknown) => {
-    console.error("[market] price", asset.symbol, (err as Error).message);
+    console.warn("[market] price", asset.symbol, (err as Error).message);
     return { asset, price: null, change24hPct: null, high24h: null, low24h: null };
   });
 }
@@ -123,7 +123,8 @@ export function priceSeries(asset: GiftAsset, range: ChartRange): Promise<PriceP
       .filter((p) => Number.isFinite(p.price) && p.price > 0);
     return points.length >= MIN_POINTS ? points : null;
   }).catch((err: unknown) => {
-    console.error("[market] history", asset.symbol, range, (err as Error).message);
+    // Expected now and then (no history for a range, or a slow answer): the page shows "no chart".
+    console.warn("[market] history", asset.symbol, range, (err as Error).message);
     return null;
   });
 }
