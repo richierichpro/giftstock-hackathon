@@ -2,6 +2,20 @@
 
 All work below was done during the True Markets "Call for Builders" hackathon, unless marked as pre-existing.
 
+## Phase 8: landing page, demo mode, polish (2026-11-27)
+
+- **Landing page** for signed-out visitors: hero with the live claim screen in a phone, how it
+  works, measured facts ($1 minimum, 0.2% fee, $0 network fees) with a link to `/proof`, what the
+  Gateway does under the hood, and "Try now" / "Try the demo".
+- **Demo mode** (`/demo`): the whole journey with pretend money, in the browser only. No sign-in,
+  no database, no True Markets calls; labelled "Demo" on every screen; on desktop, a side panel says
+  what the real app does at each step and which endpoint it calls.
+- Loading, error and not-found screens; a WhatsApp link preview card for gift links; a bow on the
+  gift cards; the logo's ribbon moved to one side.
+- Database permissions granted explicitly in the schema (Supabase's automatic grants can stay off).
+- Repository moved to a new private repo under richierichpro; new commits are authored there.
+  Earlier commits keep their original author.
+
 ## Phase 7: True Markets test environment (2026-11-27)
 
 - **UAT support:** pointing `TM_API_BASE` at `api.uat.truemarkets.co` runs the whole app on True
@@ -12,8 +26,8 @@ All work below was done during the True Markets "Call for Builders" hackathon, u
   transfers may do the same, so the client now reads a payload-less transfer back instead of
   calling execute (orders already handled this).
 - Checked live: a $1 paper deposit on UAT answered `200`; the gift assets (USDC, AAPLC, CBBTC, SOL,
-  ETH) all exist in the UAT catalog. The UAT key from app.uat.truemarkets.co is a personal key, so
-  we've asked True Markets for a UAT organization key.
+  ETH) all exist in the UAT catalog. The UAT key from app.uat.truemarkets.co is a personal key; we
+  didn't pursue a UAT organization key, so testing happens on production with $1 amounts.
 
 ## Phase 6: real money only, proof links, motion (2026-11-26)
 

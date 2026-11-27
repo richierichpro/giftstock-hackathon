@@ -6,9 +6,14 @@ we create their own wallet and buy the asset for them on-chain. No app, no seed 
 Built for the True Markets "Call for Builders" hackathon on the
 [True Markets Gateway API](https://docs.truemarkets.co/gateway).
 
-- **Live demo:** _added after deploy_
+- **Live app:** _added after deploy_
+- **Demo mode (pretend money, no sign-in):** `/demo` on the live site
 - **Proof of real trades:** `/proof` on the live site
 - **Health check:** `/api/health` on the live site
+
+> **Demo mode vs the app.** `/demo` is a click-through of the whole journey that runs only in your
+> browser: no sign-in, no database, no True Markets calls, and every screen is labelled "Demo". The
+> app itself (everything after "Try now") has no fake mode: real balances, real on-chain trades.
 
 > **Real money.** The live site trades with real USDC. Start with $1 to $2.
 
@@ -94,7 +99,9 @@ Full notes, including what we found in live tests: [docs/integration-plan.md](do
   The API key and signer key are read from environment variables, never sent to the browser and
   never committed. Supabase row-level security is on for every table; the browser can only read its
   own rows.
-- **No fake mode.** Every screen shows real balances and every gift is a real on-chain trade. True
+- **No fake mode in the app.** Every screen after sign-in shows real balances and every gift is a
+  real on-chain trade. The separate `/demo` page is pretend, says so on every screen, and never
+  shows made-up explorer links. True
   Markets' own test environment (UAT) can be used instead, and then every screen says "Test mode".
 - **Gift links can't be guessed:** 10 random characters (about 8 x 10^14 options).
 - **Server region:** functions run in Mumbai (`bom1`), because True Markets decides what may be traded
