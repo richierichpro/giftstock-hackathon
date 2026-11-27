@@ -1,5 +1,6 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
+import { Suspense, type ReactNode } from "react";
 
 import { SenderGiftRow } from "@/app/_components/gift-row";
 import { MarketingHome } from "@/app/_components/marketing";
@@ -9,7 +10,7 @@ import { AssetBadge, Logo, Screen, stagger } from "@/app/_components/ui";
 import { firstName, getProfile, getSessionUser, type SessionUser } from "@/lib/auth";
 import { FEATURED_ASSETS, GIFT_ASSETS, kindLabel } from "@/lib/gift-assets";
 import { formatUsd } from "@/lib/money";
-import { getStore } from "@/lib/store";
+import { getStore, type Profile } from "@/lib/store";
 import { senderBalance, type SenderBalance } from "@/lib/wallet";
 
 export default async function HomePage() {
@@ -19,13 +20,7 @@ export default async function HomePage() {
 
 async function SenderHome({ user }: { user: SessionUser }) {
   const profile = await getProfile(user);
-  const [balance, recent] = await Promise.all([
-    senderBalance(profile).catch((err: unknown): null => {
-      console.error("[home] balance", err);
-      return null;
-    }),
-    getStore().listSentGifts(profile.id, 3),
-  ]);
+  const recent = await getStore().listSentGifts(profile.id, 3);
 
   return (
     <Screen>
@@ -41,7 +36,10 @@ async function SenderHome({ user }: { user: SessionUser }) {
         </h1>
       </section>
 
-      <BalanceCard balance={balance} />
+      {/* The screen shows at once; the balance (a True Markets call) fills in when it arrives. */}
+      <Suspense fallback={<BalanceCardShell />}>
+        <LiveBalanceCard profile={profile} />
+      </Suspense>
 
       <section id="pick" className="flex flex-col gap-3 px-5 pt-[26px]">
         <h2 className="gs-in m-0 text-[17px] font-semibold" style={stagger(2)}>
@@ -95,7 +93,26 @@ async function SenderHome({ user }: { user: SessionUser }) {
   );
 }
 
-function BalanceCard({ balance }: { balance: SenderBalance | null }) {
+/** The balance, loaded from True Markets. Streams in after the rest of the home screen. */
+async function LiveBalanceCard({ profile }: { profile: Profile }) {
+  const balance = await senderBalance(profile).catch((err: unknown): null => {
+    console.error("[home] balance", err);
+    return null;
+  });
+  return <BalanceCard balance={balance} />;
+}
+
+/** Same card while the balance loads, with a calm placeholder where the number goes. */
+function BalanceCardShell() {
+  return (
+    <BalanceCard balance={undefined}>
+      <span aria-label="Loading balance" className="my-1.5 block h-[26px] w-28 rounded-lg bg-card-border motion-safe:animate-pulse" />
+      <span className="block h-3 w-24 rounded bg-card-border motion-safe:animate-pulse" />
+    </BalanceCard>
+  );
+}
+
+function BalanceCard({ balance, children }: { balance: SenderBalance | null | undefined; children?: ReactNode }) {
   return (
     <section
       className="gs-in mx-5 mt-[22px] flex items-center justify-between gap-3 rounded-[20px] border border-card-border bg-card py-[18px] pr-[18px] pl-5"
@@ -103,7 +120,9 @@ function BalanceCard({ balance }: { balance: SenderBalance | null }) {
     >
       <div className="flex flex-col gap-1">
         <span className="text-[13px] text-muted">Gift balance</span>
-        {balance ? (
+        {balance === undefined ? (
+          children
+        ) : balance ? (
           <>
             <span className="font-display text-[32px] font-bold tracking-[-0.02em] tabular-nums">
               <CountUp cents={balance.spendableCents} />

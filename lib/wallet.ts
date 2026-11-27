@@ -6,7 +6,7 @@ import { fundingChain, isTestMoney } from "@/lib/config";
 import type { GiftAsset } from "@/lib/gift-assets";
 import { toCentsFloor } from "@/lib/money";
 import { getStore, type Profile } from "@/lib/store";
-import { getTrueMarkets, type Asset, type OrganizationUser } from "@/lib/truemarkets";
+import { getTrueMarkets, type Asset, type BalanceItem, type OrganizationUser } from "@/lib/truemarkets";
 
 /** The USDC listing that funds gifts (on Base by default). */
 export async function fundingUsdc(): Promise<Asset> {
@@ -54,11 +54,31 @@ export async function ensureTmUser(profile: Profile): Promise<TmWallet> {
   return { tmUserId: user.user_id, address };
 }
 
-/** Spendable USDC in a True Markets wallet, in cents (rounded down). */
+/** Circle's official USDC contracts. A balance row counts as USDC only if it is this exact token. */
+const USDC_CONTRACT: Record<"base" | "solana", string> = {
+  base: "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+  solana: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+};
+
+function isFundingUsdc(b: BalanceItem, chain: "base" | "solana"): boolean {
+  if (b.venue !== "defi" || b.chain !== chain || !b.address) return false;
+  // EVM addresses ignore case; Solana addresses don't.
+  return chain === "base" ? b.address.toLowerCase() === USDC_CONTRACT.base : b.address === USDC_CONTRACT.solana;
+}
+
+/**
+ * Spendable USDC in a True Markets wallet, in cents (rounded down). Balance rows carry the token's
+ * contract address, so this needs no catalog download (2.9 MB) in the usual case.
+ */
 export async function usdcAvailableCents(tmUserId: string): Promise<number> {
-  const [usdc, balances] = await Promise.all([fundingUsdc(), getTrueMarkets().getBalances(tmUserId)]);
-  const row = balances.find((b) => b.asset_id === usdc.id);
-  return toCentsFloor(row?.available);
+  const chain = fundingChain();
+  const balances = await getTrueMarkets().getBalances(tmUserId);
+  const row = balances.find((b) => isFundingUsdc(b, chain));
+  if (row) return toCentsFloor(row.available);
+  // No USDC row with an address: if there's a USDC row at all, identify it via the catalog.
+  if (!balances.some((b) => b.symbol === "USDC")) return 0;
+  const usdc = await fundingUsdc();
+  return toCentsFloor(balances.find((b) => b.asset_id === usdc.id)?.available);
 }
 
 export interface SenderBalance {
