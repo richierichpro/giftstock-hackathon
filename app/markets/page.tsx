@@ -7,7 +7,7 @@ import { ChangePill, Sparkline } from "@/app/_components/price-chart";
 import { AssetBadge, Logo, Screen, stagger } from "@/app/_components/ui";
 import { getSessionUser } from "@/lib/auth";
 import { GIFT_ASSETS, kindLabel, type GiftAsset } from "@/lib/gift-assets";
-import { marketQuotes, priceSeries, type MarketQuote } from "@/lib/market";
+import { marketQuote, priceSeries, type MarketQuote } from "@/lib/market";
 import { formatPct, formatPrice } from "@/lib/money";
 
 export const metadata: Metadata = {
@@ -49,9 +49,7 @@ export default async function MarketsPage() {
         </p>
       </section>
 
-      <Suspense fallback={<ListSkeleton />}>
-        <MarketList />
-      </Suspense>
+      <MarketList />
 
       <p className="m-0 px-5 pt-2 pb-6 text-xs leading-snug text-muted">
         Prices refresh every minute. A gift is bought at the price when it&rsquo;s opened, so the amount it buys can differ
@@ -63,22 +61,23 @@ export default async function MarketsPage() {
   );
 }
 
-async function MarketList() {
-  const quotes = await marketQuotes();
-  const byKey = new Map(quotes.map((q) => [q.asset.key, q]));
-  let i = 0;
+/**
+ * The list itself needs no network: names, tickers and groups are ours. Each row's price and
+ * sparkline stream in on their own, so one slow answer from True Markets holds up only its row.
+ */
+function MarketList() {
   return (
     <>
-      {GROUPS.map((g) => {
+      {GROUPS.map((g, i) => {
         const assets = GIFT_ASSETS.filter(g.match);
         return (
           <section key={g.title} className="flex flex-col gap-2 px-5 pt-5">
-            <h2 className="gs-in m-0 text-[13px] font-semibold tracking-[0.06em] text-muted uppercase" style={stagger(i++)}>
+            <h2 className="gs-in m-0 text-[13px] font-semibold tracking-[0.06em] text-muted uppercase" style={stagger(i)}>
               {g.title}
             </h2>
             <ul className="m-0 flex list-none flex-col divide-y divide-divider rounded-[18px] border border-card-border bg-card p-0 px-3.5">
               {assets.map((a) => (
-                <MarketRow key={a.key} quote={byKey.get(a.key) ?? null} asset={a} />
+                <MarketRow key={a.key} asset={a} />
               ))}
             </ul>
           </section>
@@ -88,7 +87,26 @@ async function MarketList() {
   );
 }
 
-function MarketRow({ asset, quote }: { asset: GiftAsset; quote: MarketQuote | null }) {
+async function RowPrice({ asset }: { asset: GiftAsset }) {
+  const quote: MarketQuote = await marketQuote(asset);
+  return (
+    <>
+      <span className="text-[15px] font-semibold tabular-nums">{quote.price ? formatPrice(quote.price) : "—"}</span>
+      <ChangePill pct={quote.change24hPct}>{quote.change24hPct != null ? formatPct(quote.change24hPct) : ""}</ChangePill>
+    </>
+  );
+}
+
+function PriceShimmer() {
+  return (
+    <>
+      <span className="my-0.5 h-4 w-16 rounded bg-card-border motion-safe:animate-pulse" />
+      <span className="h-5 w-14 rounded-full bg-card-border/70 motion-safe:animate-pulse" />
+    </>
+  );
+}
+
+function MarketRow({ asset }: { asset: GiftAsset }) {
   return (
     <li>
       <Link href={`/markets/${asset.key}`} className="flex min-h-[64px] items-center gap-3 py-2.5">
@@ -104,9 +122,10 @@ function MarketRow({ asset, quote }: { asset: GiftAsset; quote: MarketQuote | nu
             <RowSparkline asset={asset} />
           </Suspense>
         </span>
-        <span className="flex flex-none flex-col items-end gap-1">
-          <span className="text-[15px] font-semibold tabular-nums">{quote?.price ? formatPrice(quote.price) : "—"}</span>
-          <ChangePill pct={quote?.change24hPct ?? null}>{quote?.change24hPct != null ? formatPct(quote.change24hPct) : ""}</ChangePill>
+        <span className="flex min-w-[76px] flex-none flex-col items-end gap-1">
+          <Suspense fallback={<PriceShimmer />}>
+            <RowPrice asset={asset} />
+          </Suspense>
         </span>
       </Link>
     </li>
@@ -117,21 +136,4 @@ async function RowSparkline({ asset }: { asset: GiftAsset }) {
   // The past day, so the line agrees with the 24h change pill beside it.
   const points = await priceSeries(asset, "1d");
   return points ? <Sparkline points={points} /> : null;
-}
-
-function ListSkeleton() {
-  return (
-    <div role="status" aria-label="Loading prices" className="flex flex-col gap-2 px-5 pt-5">
-      <div className="h-3 w-16 rounded bg-card-border motion-safe:animate-pulse" />
-      <div className="flex flex-col divide-y divide-divider rounded-[18px] border border-card-border bg-card px-3.5">
-        {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className="flex min-h-[64px] items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-card-border motion-safe:animate-pulse" />
-            <div className="h-3 flex-1 rounded bg-card-border motion-safe:animate-pulse" />
-            <div className="h-3 w-16 rounded bg-card-border motion-safe:animate-pulse" />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
 }
