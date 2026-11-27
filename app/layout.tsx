@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 
 import { DesktopQr } from "@/app/_components/client";
+import { isTestMoney } from "@/lib/config";
 
 import "./globals.css";
 
@@ -35,6 +36,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable} h-full antialiased`}>
       <body className="min-h-full bg-page font-sans text-ink">
+        {isTestMoney() ? (
+          <p role="note" className="m-0 bg-marigold px-4 py-2 text-center text-[13px] font-semibold text-ink">
+            Test mode: pretend money from True Markets UAT. Nothing here is real.
+          </p>
+        ) : null}
         {children}
         <DesktopQr />
       </body>

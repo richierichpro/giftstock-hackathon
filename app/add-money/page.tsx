@@ -1,19 +1,23 @@
 import type { Metadata } from "next";
 import QRCode from "qrcode";
 
-import { CopyButton } from "@/app/_components/client";
+import { CopyButton, SubmitButton } from "@/app/_components/client";
 import { TopBar } from "@/app/_components/nav";
-import { Notice, Rows, Row, Screen, stagger } from "@/app/_components/ui";
+import { buttonClass, Notice, Rows, Row, Screen, stagger } from "@/app/_components/ui";
 import { getProfile, requireUser } from "@/lib/auth";
-import { fundingChain } from "@/lib/config";
+import { fundingChain, isTestMoney } from "@/lib/config";
 import { chainLabel } from "@/lib/gift-assets";
 import { formatUsd } from "@/lib/money";
-import { ensureTmUser, senderBalance } from "@/lib/wallet";
+import { ensureTmUser, senderBalance, TEST_MONEY_USD } from "@/lib/wallet";
+
+import { addTestMoneyAction } from "./actions";
 
 export const metadata: Metadata = { title: "Add money" };
 
-export default async function AddMoneyPage() {
+export default async function AddMoneyPage(props: PageProps<"/add-money">) {
   const user = await requireUser("/add-money");
+  const testMoney = isTestMoney();
+  const testResult = (await props.searchParams).test;
   const profile = await getProfile(user);
   const chain = chainLabel(fundingChain());
 
@@ -31,11 +35,37 @@ export default async function AddMoneyPage() {
   return (
     <Screen>
       <TopBar title="Add money" />
+      {testMoney ? (
+        <section className="gs-in mx-5 mt-4 flex flex-col gap-3 rounded-[20px] bg-marigold p-5">
+          <h2 className="m-0 font-display text-[24px] leading-[1.1] font-bold tracking-[-0.02em]">Add test money</h2>
+          <p className="m-0 text-[15px] leading-normal text-on-marigold">
+            This app is connected to True Markets&rsquo; test environment, so you can try everything with pretend USDC.
+            None of it is real money.
+          </p>
+          {testResult === "added" ? (
+            <p role="status" className="m-0 rounded-[14px] bg-marigold-light px-4 py-3 text-sm font-semibold">
+              Added {formatUsd(TEST_MONEY_USD * 100)} of test USDC.
+            </p>
+          ) : testResult === "failed" ? (
+            <p role="alert" className="m-0 rounded-[14px] bg-marigold-light px-4 py-3 text-sm">
+              True Markets didn&rsquo;t add the test money just now. Try again in a minute.
+            </p>
+          ) : null}
+          <form action={addTestMoneyAction}>
+            <SubmitButton pendingText="Adding test money…" className={buttonClass.primary}>
+              Add {formatUsd(TEST_MONEY_USD * 100)} of test USDC
+            </SubmitButton>
+          </form>
+        </section>
+      ) : null}
       <section className="gs-in flex flex-col gap-2 px-5 pt-4">
-        <h2 className="m-0 font-display text-[28px] leading-[1.1] font-bold tracking-[-0.02em]">Send USDC on {chain}</h2>
+        <h2 className="m-0 font-display text-[28px] leading-[1.1] font-bold tracking-[-0.02em]">
+          {testMoney ? `Or send test USDC on ${chain}` : `Send USDC on ${chain}`}
+        </h2>
         <p className="m-0 text-[15px] leading-normal text-secondary">
-          This is your own wallet address. Send USDC on the {chain} network from an exchange or another wallet. It shows
-          up here in a minute or two.
+          {testMoney
+            ? "This is your test wallet's address. You can send it test USDC from your True Markets UAT account (Send)."
+            : `This is your own wallet address. Send USDC on the ${chain} network from an exchange or another wallet. It shows up here in a minute or two.`}
         </p>
       </section>
 
@@ -71,9 +101,15 @@ export default async function AddMoneyPage() {
       )}
 
       <div className="gs-in mx-5 mt-4" style={stagger(4)}>
-        <Notice tone="warn">
-          Only send <strong>USDC</strong> on <strong>{chain}</strong>. Other coins or networks can be lost for good.
-        </Notice>
+        {testMoney ? (
+          <Notice tone="warn">
+            <strong>Never send real money here.</strong> This is a test wallet: real USDC sent to it may be lost for good.
+          </Notice>
+        ) : (
+          <Notice tone="warn">
+            Only send <strong>USDC</strong> on <strong>{chain}</strong>. Other coins or networks can be lost for good.
+          </Notice>
+        )}
       </div>
 
       {balance ? (

@@ -1,5 +1,6 @@
 import { ExternalLink } from "lucide-react";
 
+import { isTestMoney } from "@/lib/config";
 import { assetOf } from "@/lib/gift-view";
 import type { Gift } from "@/lib/store/types";
 
@@ -21,7 +22,13 @@ export function ProofLinks({ gift }: { gift: Gift }) {
   ].filter((l): l is { label: string; url: string } => l !== null);
 
   if (links.length === 0) {
-    return <p className="m-0 flex min-h-12 items-center text-sm text-muted">Explorer links appear once the transactions confirm.</p>;
+    return (
+      <p className="m-0 flex min-h-12 items-center text-sm text-muted">
+        {isTestMoney()
+          ? "Test mode: pretend trades have no block explorer links."
+          : "Explorer links appear once the transactions confirm."}
+      </p>
+    );
   }
   return (
     <>

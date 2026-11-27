@@ -39,13 +39,21 @@ export default async function ProofPage() {
       <TopBar back="/" title="Proof" />
       <section className="gs-in flex flex-col gap-2 px-5 pt-4">
         <h2 className="m-0 flex items-center gap-2 font-display text-[30px] leading-[1.08] font-bold tracking-[-0.03em]">
-          Every real trade
+          {tm.environment === "uat" ? "Every test trade" : "Every real trade"}
         </h2>
         <p className="m-0 text-[15px] leading-normal text-secondary">
           Each gift is a USDC transfer to the friend&rsquo;s wallet and, unless they chose dollars, a purchase in that wallet.
           This list comes live from True Markets. Open any row on the block explorer to check it yourself.
         </p>
       </section>
+
+      {tm.environment === "uat" ? (
+        <div className="mx-5 mt-4">
+          <Notice tone="warn">
+            Test mode: this app is connected to True Markets UAT, so these are pretend trades, not real money.
+          </Notice>
+        </div>
+      ) : null}
 
       {failed ? (
         <div className="mx-5 mt-5">
