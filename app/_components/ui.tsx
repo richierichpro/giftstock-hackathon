@@ -3,6 +3,7 @@ import type { ComponentProps, CSSProperties, ReactNode } from "react";
 
 import type { GiftAsset } from "@/lib/gift-assets";
 
+import { DesktopQr } from "./client";
 import { LogoSvg } from "./logo-art";
 
 /** The GiftStock mark: a gift tile with its ribbon cross off to one side (see logo-art.tsx). */
@@ -51,7 +52,7 @@ export function stagger(i: number): CSSProperties {
   return { "--i": i } as CSSProperties;
 }
 
-/** The 440px column every screen lives in (full width on phones). */
+/** The 440px column every app screen lives in (full width on phones), with the desktop QR beside it. */
 export function Screen({ children, dark = false, className = "" }: { children: ReactNode; dark?: boolean; className?: string }) {
   return (
     <div
@@ -60,6 +61,7 @@ export function Screen({ children, dark = false, className = "" }: { children: R
       } lg:min-h-[calc(100dvh-48px)] lg:my-6 lg:rounded-[28px] lg:border lg:border-card-border lg:overflow-hidden ${className}`}
     >
       {children}
+      <DesktopQr />
     </div>
   );
 }

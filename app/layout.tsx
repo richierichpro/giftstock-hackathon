@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 
-import { DesktopQr } from "@/app/_components/client";
 import { appUrl, isTestMoney } from "@/lib/config";
 
 import "./globals.css";
@@ -44,7 +43,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </p>
         ) : null}
         {children}
-        <DesktopQr />
       </body>
     </html>
   );
