@@ -2,7 +2,7 @@ import "server-only";
 
 import { isProductionRuntime } from "@/lib/config";
 import { assetOf } from "@/lib/gift-view";
-import { centsToDecimal } from "@/lib/money";
+import { centsToDecimal, toCentsFloor } from "@/lib/money";
 import { getStore, type ClaimStep, type Gift, type GiftPatch, type Profile } from "@/lib/store";
 import {
   FINAL_ORDER_STATUSES,
@@ -11,7 +11,7 @@ import {
   TrueMarketsError,
   type OrderDetail,
 } from "@/lib/truemarkets";
-import { ensureTmUser, explorerLink, fundingUsdc, listingFor } from "@/lib/wallet";
+import { ensureTmUser, explorerLink, fundingUsdc, listingFor, usdcAvailableCents } from "@/lib/wallet";
 
 /**
  * Claiming a gift, as a step machine:
@@ -38,6 +38,12 @@ export class ClaimError extends Error {
 const ABANDONED_MS = 3 * 60_000;
 /** How long one request waits for an on-chain order before handing over to the status poller. */
 const ORDER_WAIT_MS = 20_000;
+/** How long to wait for a completed transfer to show up as spendable in the friend's wallet. */
+const BALANCE_WAIT_MS = 20_000;
+/** True Markets' smallest on-chain order. */
+const MIN_ORDER_CENTS = 100;
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const log = (gift: Gift, msg: string, extra: Record<string, unknown> = {}) =>
   console.info(`[claim] ${JSON.stringify({ gift: gift.id, step: gift.claim_step, msg, ...extra })}`);
@@ -98,7 +104,7 @@ export async function advanceClaim(start: Gift): Promise<Gift> {
         gift = await stepConfirmTransfer(gift);
         break;
       case "transferred":
-        gift = gift.claim_type === "usdc" ? await complete(gift, "transferred", usdcResult(gift, null)) : await stepBuy(gift);
+        gift = gift.claim_type === "usdc" ? await complete(gift, "transferred", await usdcResult(gift, null)) : await stepBuy(gift);
         break;
       case "buying":
         gift = await stepConfirmBuy(gift);
@@ -124,9 +130,9 @@ async function stepTransfer(gift: Gift): Promise<Gift> {
     await store.releaseClaim(claimed.id);
     throw new ClaimError("own_gift", "You can't claim your own gift. Send the link to someone else.");
   }
-  // An asset gift sends the fee buffer too (in case the swap fee is charged on top). A dollars
-  // gift sends exactly the amount and the buffer is released.
-  const sendCents = claimed.claim_type === "asset" ? claimed.hold_cents : claimed.amount_cents;
+  // Send everything set aside: True Markets takes its network fee out of the transfer, so sending
+  // only the gift amount would leave the friend short (and below the $1.00 order minimum).
+  const sendCents = claimed.hold_cents;
   log(claimed, "transfer start", { cents: sendCents });
 
   let transfer;
@@ -207,13 +213,27 @@ async function stepBuy(gift: Gift): Promise<Gift> {
   const { tmUserId } = await ensureTmUser(recipient);
   const asset = assetOf(claimed);
 
+  // Wait until the transfer is spendable in the friend's wallet (True Markets can lag a moment).
+  const neededCents = claimed.amount_cents + Math.ceil(claimed.amount_cents * 0.003);
+  let availableCents = await usdcAvailableCents(tmUserId);
+  for (let waited = 0; availableCents < neededCents && waited < BALANCE_WAIT_MS; waited += 2_000) {
+    await sleep(2_000);
+    availableCents = await usdcAvailableCents(tmUserId);
+  }
+
   for (let attempt = 1; attempt <= 3; attempt++) {
+    // Buy the gift amount, or less if less arrived (leaving room for the ~0.2% swap fee), never more.
+    const buyCents = Math.min(claimed.amount_cents, Math.floor(availableCents / 1.003));
+    if (buyCents < MIN_ORDER_CENTS) {
+      log(claimed, "too little arrived to buy, keeping USDC", { availableCents });
+      return complete(claimed, "buying", await usdcResult(claimed, "Not enough arrived to buy after network fees"));
+    }
     try {
       const listing = await listingFor(asset);
       const created = await tm.placeOrder(tmUserId, {
         assetId: listing.id,
         side: "buy",
-        qty: centsToDecimal(claimed.amount_cents),
+        qty: centsToDecimal(buyCents),
       });
       // Save the order id before signing, so a retry reads this order instead of buying again.
       await store.updateGift(claimed.id, { order_id: created.order_id });
@@ -228,10 +248,18 @@ async function stepBuy(gift: Gift): Promise<Gift> {
         log(claimed, "quote stale, placing again", { attempt });
         continue;
       }
+      // No order made because the wallet looked short: usually the transfer not yet counted.
+      // Nothing was created or signed, so waiting and placing again can't buy twice.
+      if (err instanceof NoOrderCreatedError && /insufficient balance/i.test(buyFailureReason(err)) && attempt < 3) {
+        log(claimed, "balance not ready, retrying", { attempt, availableCents });
+        await sleep(3_000);
+        availableCents = await usdcAvailableCents(tmUserId);
+        continue;
+      }
       // No order could be made (minimum, restriction, liquidity...): the friend keeps the USDC.
       const reason = buyFailureReason(err);
       log(claimed, "buy failed, keeping USDC", { reason, error: String(err), request_id: (err as TrueMarketsError).requestId });
-      return complete(claimed, "buying", usdcResult(claimed, reason));
+      return complete(claimed, "buying", await usdcResult(claimed, reason));
     }
   }
   return claimed;
@@ -266,7 +294,7 @@ async function stepConfirmBuy(gift: Gift): Promise<Gift> {
 async function finishBuy(gift: Gift, order: OrderDetail): Promise<Gift> {
   if (!FINAL_ORDER_STATUSES.includes(order.status)) return gift; // still settling: the poller comes back
   if (order.status !== "complete") {
-    return complete(gift, "buying", usdcResult(gift, order.failure_reason || `order ${order.status}`));
+    return complete(gift, "buying", await usdcResult(gift, order.failure_reason || `order ${order.status}`));
   }
   const asset = assetOf(gift);
   const qty = Number(order.executed_qty ?? 0);
@@ -283,9 +311,23 @@ async function finishBuy(gift: Gift, order: OrderDetail): Promise<Gift> {
 }
 
 /** The friend ends up with dollars: chosen, or because the purchase couldn't happen. */
-function usdcResult(gift: Gift, reason: string | null): GiftPatch {
-  const received = gift.claim_type === "asset" ? gift.hold_cents : gift.amount_cents;
-  return { claim_type: "usdc", executed_value_cents: received, fallback_reason: reason ?? gift.fallback_reason };
+/**
+ * What actually arrived in the friend's wallet: the transfer's `received`, after True Markets'
+ * network fee. Falls back to what was sent if the transfer can't be read.
+ */
+async function receivedCents(gift: Gift): Promise<number> {
+  if (!gift.transfer_id) return gift.hold_cents;
+  try {
+    const transfer = await getTrueMarkets().getTransfer(await sourceWallet(gift), gift.transfer_id);
+    return toCentsFloor(transfer.received ?? transfer.qty);
+  } catch {
+    return gift.hold_cents;
+  }
+}
+
+/** The gift ends as dollars: record what the friend really received. */
+async function usdcResult(gift: Gift, reason: string | null): Promise<GiftPatch> {
+  return { claim_type: "usdc", executed_value_cents: await receivedCents(gift), fallback_reason: reason ?? gift.fallback_reason };
 }
 
 async function complete(gift: Gift, from: ClaimStep, patch: GiftPatch): Promise<Gift> {

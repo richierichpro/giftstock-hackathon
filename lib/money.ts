@@ -29,11 +29,19 @@ export function formatUsdShort(cents: number): string {
 }
 
 /**
- * Extra USDC set aside with each gift to cover True Markets' swap fee (about 0.2% when we tested),
- * in case it's charged on top of the purchase. 0.3% rounded up, at least 1 cent.
+ * True Markets takes a network fee out of every USDC transfer between wallets: $0.036241 on Base
+ * in our first live gift (2026-11-27, sent 1.01, received 0.973759). Reserved with a margin so the
+ * friend still receives the full gift amount.
+ */
+export const TRANSFER_FEE_ALLOWANCE_CENTS = 8;
+
+/**
+ * Extra USDC set aside with each gift: the transfer's network fee (above) plus the swap fee
+ * (about 0.2% when we tested; 0.3% rounded up, at least 1 cent). A $1 gift sets aside $1.09.
+ * Whatever isn't used stays with the friend as USDC.
  */
 export function feeBufferCents(amountCents: number): number {
-  return Math.max(1, Math.ceil(amountCents * 0.003));
+  return TRANSFER_FEE_ALLOWANCE_CENTS + Math.max(1, Math.ceil(amountCents * 0.003));
 }
 
 /** Short quantity for display: up to 6 significant decimals, no trailing zeros. */
