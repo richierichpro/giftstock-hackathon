@@ -11,6 +11,10 @@ All work below was done during the True Markets "Call for Builders" hackathon, u
 - **Fix:** each gift now reserves 8¢ for the network fee on top of the trading-fee buffer, the claim
   sends the whole reserve, the buy waits for the money to be spendable and buys at most what arrived
   (retrying if the balance lags), and a USDC result records what actually arrived.
+- **Confirmed live (2026-11-29):** a $1 Microsoft gift reserved $1.09, transferred it
+  ([0xe187…ce59](https://basescan.org/tx/0xe187c4c7e6aa6934e1789926818294a1dd28822d5a82036a171bc454b347ce59))
+  and bought 0.00201448 MSFTC worth $1.00 in the friend's wallet
+  ([0x73d0…8995](https://basescan.org/tx/0x73d071078befda0f775bde88aa21debef5cce644f4ff3a881b895aea3b698995)).
 - **Honesty fix:** "Network fees $0.00" was wrong; the receipt, compose screen, demo and landing page
   now say fees are about 4¢ plus 0.2%, paid by the sender.
 - Speed: sessions verified locally (getClaims), balances without the 2.9 MB catalog, Markets streams

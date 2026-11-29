@@ -164,6 +164,11 @@ the redirect URLs.
 - **Fees.** Moving USDC between wallets costs a True Markets network fee, taken out of the transfer
   ($0.036 on Base in our first live gift). The buy carries a ~0.2% trading fee. Both are covered by
   the buffer the sender sets aside; leftover cents stay with the friend as USDC.
+- **The fix works:** a $1 Microsoft gift on 2026-11-29 reserved $1.09, sent it
+  ([transfer](https://basescan.org/tx/0xe187c4c7e6aa6934e1789926818294a1dd28822d5a82036a171bc454b347ce59)),
+  and bought 0.00201448 MSFTC worth $1.00 in the friend's wallet
+  ([purchase](https://basescan.org/tx/0x73d071078befda0f775bde88aa21debef5cce644f4ff3a881b895aea3b698995)),
+  about 4 seconds after the money arrived.
 - **Our first live gift fell back to USDC.** It sent $1.01 and only $0.97 arrived after the network
   fee, below the $1.00 order minimum, so the friend got USDC instead of Tesla. Since then the fee is
   reserved, the full reserve is sent, and the buy waits for the money and sizes itself to what
