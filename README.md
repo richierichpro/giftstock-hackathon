@@ -6,10 +6,11 @@ we create their own wallet and buy the asset for them on-chain. No app, no seed 
 Built for the True Markets "Call for Builders" hackathon on the
 [True Markets Gateway API](https://docs.truemarkets.co/gateway).
 
-- **Live app:** _added after deploy_
-- **Demo mode (pretend money, no sign-in):** `/demo` on the live site
-- **Proof of real trades:** `/proof` on the live site
-- **Health check:** `/api/health` on the live site
+- **Live app:** https://giftstock-hackathon.vercel.app
+- **Demo mode (pretend money, no sign-in):** https://giftstock-hackathon.vercel.app/demo
+- **Markets (live prices):** https://giftstock-hackathon.vercel.app/markets
+- **Proof of real trades:** https://giftstock-hackathon.vercel.app/proof
+- **Health check:** https://giftstock-hackathon.vercel.app/api/health
 
 > **Demo mode vs the app.** `/demo` is a click-through of the whole journey that runs only in your
 > browser: no sign-in, no database, no True Markets calls, and every screen is labelled "Demo". The
