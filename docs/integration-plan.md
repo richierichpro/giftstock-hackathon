@@ -123,7 +123,8 @@ mode. Every call goes to the real Gateway API.
    enforces a $1.00 minimum on DeFi orders too**, so gifts start at $1.
 3. **Cross-chain funding.** It's not fully clear whether Solana USDC can fund a Base buy (AAPLC, CBBTC,
    ETH) automatically. Phase 1 tests it.
-4. **Fees.** True Markets pays network (gas) fees, so "Network fees $0.00" is true. Swaps can still
+4. **Fees.** ~~True Markets pays network (gas) fees, so "Network fees $0.00" is true.~~ **Wrong (2026-11-27, section 7):
+   a USDC transfer between wallets carries a network fee taken from the amount.** Swaps can still
    carry a fee (`quote.fee`). The receipt shows real values (`executed_qty`, portfolio value), not the
    nominal gift amount, and adds a fee row when the fee isn't zero.
 5. **Signer key loss = funds stuck forever.** A user keeps the signer key it was created with. Back it
@@ -143,6 +144,7 @@ Run with `npm run first-trade` (free mode) and order previews on an empty wallet
 | Our requests resolve to **IN**, stocks allowed | `GET /assets/availability` → `country: "IN"`, `allowed_asset_classes: ["crypto","stock"]` | Run Vercel functions in `bom1` and check this on a health route |
 | **$1.00 minimum on DeFi orders** | `quote.issues`: "Trade size below minimum of $1.00" for $0.10–$0.50 of SOL and CBBTC | Gift amounts start at $1 ($1 / $5 / $10 / $25) |
 | Fee is about **0.2%** | `fee` 0.002 on a $1 buy, 0.004 on $2, for SOL, AAPLC and CBBTC | Show the real fee on the receipt; still need to see whether it's added on top of a buy |
+| **Transfers carry a network fee** | First live gift (2026-11-27): `GET /transfers/{id}` → `sent` 1.01, `fee` 0.036241, `received` 0.973759 on Base. The $1.00 buy then failed with "Insufficient balance" and the gift fell back to USDC | Reserve 8¢ extra per gift, send the whole reserve, wait for the balance and buy at most what arrived; receipts no longer say "$0 network fees" |
 | **Solana stock tokens unavailable** | AAPLX, TSLAX, NVDAX, SPYX, GLDX: `POST /orders` and `POST /quotes` → `503` at 09:30 UTC (US market closed). Rechecked at 14:40 UTC (09:40 New York, market open): AAPLX, TSLAX, NVDAX, SPYX still `503` (e.g. request_id `8cbe7f57-9327-4981-9760-be7bbc23e77a`), while AAPLC and NVDAC quoted. So it is not market hours | Use Base stocks (AAPLC etc.); asked True Markets whether xStocks are supported |
 | Base and Robinhood Chain stocks quote normally | AAPLC, NVDAC (Base), AMD, AMZN (Robinhood Chain): quote returned, only "Insufficient balance" | These are the giftable stocks |
 | `POST /quotes` needs `TM-On-Behalf-Of` | Without it: `401`. With it: qty, price, notional, fee | Pass the user id on quotes |

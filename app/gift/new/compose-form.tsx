@@ -91,13 +91,14 @@ export function ComposeForm({ asset, spendableCents }: { asset: GiftAsset; spend
       <div className="gs-in mx-5 mt-5 flex flex-col gap-2" style={stagger(4)}>
         <Rows>
           <Row label="Set aside from your balance">{formatUsd(holdCents)}</Row>
-          <Row label="Network fees">$0.00</Row>
+          <Row label="Fees">About 4¢ network + 0.2% trading, included</Row>
           <Row label={asset.assetClass === "stock" ? "Stock is bought" : "Crypto is bought"}>
             When {who} {who === "they" ? "claim" : "claims"} it
           </Row>
         </Rows>
         <p className="m-0 px-1 text-xs leading-snug text-muted">
-          Includes {formatUsd(holdCents - amountCents)} for the trading fee (about 0.2%). Nothing leaves your wallet until
+          Includes {formatUsd(holdCents - amountCents)} for fees: True Markets&rsquo; network fee for moving the money (about
+          4¢) and the trading fee (about 0.2%). Anything left over goes to them as USDC. Nothing leaves your wallet until
           it&rsquo;s claimed.
         </p>
       </div>

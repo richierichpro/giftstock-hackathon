@@ -2,6 +2,20 @@
 
 All work below was done during the True Markets "Call for Builders" hackathon, unless marked as pre-existing.
 
+## Phase 9: first live gift, and the transfer fee (2026-11-29)
+
+- **First real gift (2026-11-27):** $1 of Tesla. The USDC transfer went through on Base
+  ([0xb9fa…253d](https://basescan.org/tx/0xb9fac3b32ac2eb2a220d541b9cfc8e9a388cf79752da22cee26dbabdcfec253d)),
+  but True Markets took a $0.036 network fee from it, so $0.97 arrived, below the $1.00 order
+  minimum. The buy was refused ("Insufficient balance") and the gift fell back to USDC as designed.
+- **Fix:** each gift now reserves 8¢ for the network fee on top of the trading-fee buffer, the claim
+  sends the whole reserve, the buy waits for the money to be spendable and buys at most what arrived
+  (retrying if the balance lags), and a USDC result records what actually arrived.
+- **Honesty fix:** "Network fees $0.00" was wrong; the receipt, compose screen, demo and landing page
+  now say fees are about 4¢ plus 0.2%, paid by the sender.
+- Speed: sessions verified locally (getClaims), balances without the 2.9 MB catalog, Markets streams
+  per row, price data in the shared cache.
+
 ## Phase 8: landing page, demo mode, markets, polish (2026-11-27)
 
 - **16 giftable assets:** every tokenized stock True Markets lists on Base (each checked with a

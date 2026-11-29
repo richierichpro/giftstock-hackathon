@@ -86,7 +86,8 @@ Full notes, including what we found in live tests: [docs/integration-plan.md](do
 - **Fixed amounts:** gifts are $1, $5, $10 or $25 (True Markets' smallest on-chain order is $1.00).
 - **Hard cap:** `TM_MAX_ORDER_USD` (default $25) refuses any single buy or transfer above it, inside
   the API client itself.
-- **Reserved money can't be spent twice.** Creating a gift reserves the amount plus a 0.3% fee buffer.
+- **Reserved money can't be spent twice.** Creating a gift reserves the amount plus a fee buffer
+  (8 cents for True Markets' network fee on the transfer, plus 0.3% for the trading fee).
   A Postgres function checks `wallet USDC - existing reservations >= new gift` under a per-sender
   lock, so two gifts created at once can't use the same dollars. Buying from the portfolio can only
   use unreserved USDC.
@@ -159,8 +160,13 @@ the redirect URLs.
   so stocks use the Base listings (AAPLC).
 - **Solana (SOL) gifts** are bought with USDC on Base, which is a cross-chain order. If one can't be
   filled, the friend keeps the USDC and the receipt says so.
-- **The swap fee** (about 0.2%) is paid by the sender through the reserved buffer. If True Markets
-  takes it from the amount instead, the unused cents stay in the friend's wallet as USDC.
+- **Fees.** Moving USDC between wallets costs a True Markets network fee, taken out of the transfer
+  ($0.036 on Base in our first live gift). The buy carries a ~0.2% trading fee. Both are covered by
+  the buffer the sender sets aside; leftover cents stay with the friend as USDC.
+- **Our first live gift fell back to USDC.** It sent $1.01 and only $0.97 arrived after the network
+  fee, below the $1.00 order minimum, so the friend got USDC instead of Tesla. Since then the fee is
+  reserved, the full reserve is sent, and the buy waits for the money and sizes itself to what
+  arrived.
 
 ## What was built when
 

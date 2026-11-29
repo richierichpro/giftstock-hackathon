@@ -202,7 +202,7 @@ function HowItWorks() {
 const FACTS = [
   { value: "$1", label: "smallest gift: True Markets' minimum order" },
   { value: "0.2%", label: "trading fee, paid by the sender" },
-  { value: "$0", label: "network fees: True Markets covers gas" },
+  { value: "~4¢", label: "network fee to move the money, set aside with the gift" },
   { value: "2", label: "public receipts per gift: the transfer and the buy" },
 ];
 

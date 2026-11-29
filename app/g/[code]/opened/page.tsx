@@ -153,7 +153,7 @@ function Unwrapped({ gift }: { gift: Gift }) {
           <Row label="What you own">{isAsset ? `${asset.symbol} on ${chainLabel(asset.chain)}` : "USDC on Base"}</Row>
           {isAsset && gift.executed_qty ? <Row label="Amount">{`${formatQty(gift.executed_qty)} ${asset.symbol}`}</Row> : null}
           <Row label="Value">{formatUsd(value)}</Row>
-          <Row label="Network fees">$0.00, covered</Row>
+          <Row label="Fees">{`Paid by ${gift.sender_name}`}</Row>
           {isAsset && fee > 0 ? <Row label="Trading fee">{`$${fee.toFixed(fee < 0.01 ? 4 : 2)}, paid by ${gift.sender_name}`}</Row> : null}
           <Row label="Status">
             <span className="gs-pop inline-flex items-center gap-1.5 rounded-full bg-success-bg px-2.5 py-1 text-[13px] font-semibold text-success" style={stagger(10)}>
