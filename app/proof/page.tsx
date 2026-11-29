@@ -62,7 +62,8 @@ export default async function ProofPage() {
       ) : (
         <>
           <p className="gs-in m-0 px-5 pt-4 text-sm text-secondary" style={stagger(2)}>
-            <strong className="text-ink">{transfers}</strong> transfers and <strong className="text-ink">{orders}</strong> purchases completed (latest 100).
+            <strong className="text-ink">{transfers}</strong> {transfers === 1 ? "transfer" : "transfers"} and{" "}
+            <strong className="text-ink">{orders}</strong> {orders === 1 ? "purchase" : "purchases"} completed (latest 100).
           </p>
           <ul style={stagger(3)} className="gs-in mx-5 mt-3 mb-4 flex list-none flex-col divide-y divide-divider rounded-[18px] border border-card-border bg-card p-0 px-4">
             {rows.length === 0 ? <li className="py-4 text-sm text-secondary">No completed trades yet.</li> : null}
